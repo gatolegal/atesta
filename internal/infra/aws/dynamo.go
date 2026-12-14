@@ -61,6 +61,21 @@ func numero(item map[string]av, nome string) int64 {
 	return 0
 }
 
+// inteiro lê um número do item no tamanho de int da plataforma. Ao contrário
+// de numero, recusa valor ausente, malformado ou fora da faixa: a versão do
+// pedido é a trava otimista e não pode virar outro valor por truncamento.
+func inteiro(item map[string]av, nome string) (int, error) {
+	v, ok := item[nome].(*types.AttributeValueMemberN)
+	if !ok {
+		return 0, fmt.Errorf("atributo %s ausente", nome)
+	}
+	i, err := strconv.ParseInt(v.Value, 10, strconv.IntSize)
+	if err != nil {
+		return 0, fmt.Errorf("atributo %s inválido: %w", nome, err)
+	}
+	return int(i), nil
+}
+
 func condicaoFalhou(err error) bool {
 	var cond *types.ConditionalCheckFailedException
 	var trans *types.TransactionCanceledException
@@ -184,9 +199,13 @@ func lerPedido(item map[string]av) (*pedido.Pedido, error) {
 	if err != nil {
 		return nil, fmt.Errorf("pedido %s com documento corrompido: %w", dto.ID, err)
 	}
+	versao, err := inteiro(item, "versao")
+	if err != nil {
+		return nil, fmt.Errorf("pedido %s com versão corrompida: %w", dto.ID, err)
+	}
 	return &pedido.Pedido{
 		ID: dto.ID, AdvogadoID: dto.AdvogadoID, Consultado: c, Emissoes: dto.Emissoes,
-		CriadoEm: dto.CriadoEm, EnviadoEm: dto.EnviadoEm, Versao: int(numero(item, "versao")),
+		CriadoEm: dto.CriadoEm, EnviadoEm: dto.EnviadoEm, Versao: versao,
 	}, nil
 }
 
