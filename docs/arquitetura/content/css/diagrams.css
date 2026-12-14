@@ -1,0 +1,101 @@
+/* Wider content on large screens, so diagrams and tables have room. */
+.md-grid {
+  max-width: 80rem;
+}
+
+/* The theme shrinks <figure> to its content; diagrams must use the full column width. */
+.md-typeset figure.diagram {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.5em 0;
+  text-align: center;
+}
+
+/* Fill the column, but never grow past the diagram's natural size (mermaid sets max-width). */
+.md-typeset figure.diagram .diagram__svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+
+/* Show the rendering that matches the page theme. */
+.diagram__svg--dark,
+[data-md-color-scheme="slate"] .diagram__svg--light {
+  display: none;
+}
+
+[data-md-color-scheme="slate"] .diagram__svg--dark {
+  display: block;
+}
+
+figure.diagram figcaption,
+.diagram-viewer__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+figure.diagram button,
+.diagram-viewer__controls button {
+  font: inherit;
+  font-size: 0.7rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+}
+
+figure.diagram button:hover,
+.diagram-viewer__controls button:hover {
+  border-color: var(--md-accent-fg-color);
+  color: var(--md-accent-fg-color);
+}
+
+.diagram-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--md-default-bg-color);
+}
+
+.diagram-viewer__controls {
+  margin: 0;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.diagram-viewer__canvas {
+  flex: 1;
+  overflow: auto;
+  padding: 1rem;
+}
+
+.diagram-viewer__canvas svg {
+  display: block;
+  margin: 0 auto;
+}
+
+@media print {
+  figure.diagram figcaption,
+  .screen-only {
+    display: none;
+  }
+
+  /* Paper is white: always print the light rendering. */
+  [data-md-color-scheme="slate"] .diagram__svg--light {
+    display: block;
+  }
+
+  [data-md-color-scheme="slate"] .diagram__svg--dark {
+    display: none;
+  }
+}

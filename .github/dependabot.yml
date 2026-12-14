@@ -8,6 +8,9 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directory: /docs/arquitetura
+    schedule: { interval: weekly }
   - package-ecosystem: terraform
     directories: [/infra/prod, /infra/bootstrap]
     schedule: { interval: weekly }

@@ -1,0 +1,79 @@
+site_name: Arquitetura do Atesta
+site_description: Como o Atesta emite certidões e as entrega por e-mail, o que é público e quanto custa.
+site_url: https://gatolegal.github.io/atesta/
+docs_dir: content
+strict: true
+
+nav:
+  - Visão geral: index.md
+  - Arquitetura e acesso: arquitetura.md
+  - Segurança e LGPD: seguranca.md
+  - Recursos e custos: recursos-e-custos.md
+
+theme:
+  name: material
+  language: pt-BR
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: light blue
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+
+# Português é o idioma padrão (arquivo.md); inglês fica em arquivo.en.md e
+# aparece no seletor de idioma do topo.
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: pt
+          default: true
+          name: Português
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_name: Atesta architecture
+          site_description: How Atesta issues certificates and emails them, what is public and what it costs.
+          nav_translations:
+            Visão geral: Overview
+            Arquitetura e acesso: Architecture and access
+            Segurança e LGPD: Security and data protection
+            Recursos e custos: Resources and cost
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: diagram
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+# Diagramas renderizados por js/diagrams.js (não pelo tema) para ter zoom.
+extra_javascript:
+  - path: js/diagrams.js
+    type: module
+extra_css:
+  - css/diagrams.css

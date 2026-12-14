@@ -1,0 +1,3 @@
+# Local Python environment and MkDocs build output
+.venv/
+site/

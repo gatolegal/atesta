@@ -58,6 +58,10 @@ flowchart LR
 
 ## Architecture
 
+Site with diagrams, public and private services, security and cost:
+<https://gatolegal.github.io/atesta/en/> (source in `docs/arquitetura/`; published by the `pages`
+workflow on every push to `main` that changes the site; local preview: `cd docs/arquitetura && mkdocs serve`).
+
 - **Go** (standard library for HTTP, templates, crypto, MIME email and logging), DDD + Clean
   Architecture. External dependencies: AWS SDK v2 and aws-lambda-go.
 - **AWS sa-east-1** (data stays in Brazil): arm64 Lambda, Function URL behind CloudFront, on-demand

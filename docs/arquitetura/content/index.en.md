@@ -1,0 +1,34 @@
+# Atesta architecture
+
+Atesta is a web service for lawyers. The lawyer enters the CPF or CNPJ (Brazilian individual or company
+tax ID) of the person or company to check, and Atesta issues the certificates on the courts' and public
+agencies' portals (the *connectors*) and delivers all of them in a single email, with the PDFs attached.
+One connector is in production today: the labor-debt clearance certificate (CNDT) from the Superior Labor
+Court (TST). Sign-up is closed: the operator creates the accounts.
+
+## At a glance
+
+| | |
+|---|---|
+| Hosting | AWS, São Paulo region (sa-east-1): data stays in Brazil and portals see a Brazilian IP |
+| Public entry point | One CloudFront distribution, on a custom domain with HTTPS |
+| Compute | Two Go Lambda functions: the web app and the queue worker |
+| Data | DynamoDB (accounts, sessions, requests) and S3 (PDFs, deleted after sending), both private |
+| Email | Amazon SES, with DKIM, SPF and DMARC on the sender's domain |
+| Deploy | GitHub Actions with manual approval and short-lived credentials (OIDC), via Terraform |
+| Estimated monthly cost | Under US$ 1 up to 1,000 requests a month ([details](recursos-e-custos.md)) |
+
+## How a lawyer uses it
+
+1. Signs in with their email: gets a sign-in link valid for 15 minutes (no password).
+2. Turns on the connectors they want.
+3. Enters the CPF or CNPJ and, when the portal requires it, types the captcha shown on screen.
+4. Gets one email with every certificate and a summary of what failed and why.
+
+## Pages
+
+- [Architecture and access](arquitetura.md): diagrams, public and private services, main flows.
+- [Security and data protection](seguranca.md): authentication, page protection and data retention.
+- [Resources and cost](recursos-e-custos.md): each cloud resource and its estimated monthly cost.
+
+*Last reviewed: 2026-12-14.*

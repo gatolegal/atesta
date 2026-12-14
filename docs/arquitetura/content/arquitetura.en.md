@@ -1,0 +1,135 @@
+# Architecture and access
+
+## Diagrams
+
+Click a diagram to open it full screen and zoom, or use **Open in new tab**.
+{ .screen-only }
+
+### In production: who talks to what
+
+```mermaid
+flowchart TB
+  adv(["Lawyer's browser"])
+
+  subgraph pub["PUBLIC"]
+    cdn["CloudFront<br/>custom domain, HTTPS"]
+  end
+
+  subgraph priv["PRIVATE (AWS account)"]
+    web["Web Lambda<br/>pages and captcha"]
+    fila[["SQS queue<br/>+ dead-letter queue"]]
+    trab["Worker Lambda"]
+    db[("DynamoDB<br/>accounts, sessions, requests")]
+    s3[("S3<br/>PDFs until sent")]
+    ses["SES<br/>email sending"]
+  end
+
+  subgraph ext["THIRD PARTIES"]
+    tst["TST portal<br/>(CNDT)"]
+    outros["Other portals<br/>(next connectors)"]
+    caixa(["Lawyer's<br/>mailbox"])
+  end
+
+  adv -->|HTTPS| cdn
+  cdn -->|HTTPS + secret header| web
+  web --> db
+  web -->|issued PDF| s3
+  web -->|captcha and immediate issue| tst
+  web -->|request| fila
+  fila --> trab
+  trab --> db
+  trab -->|reads and deletes| s3
+  trab -.->|no captcha| outros
+  web -->|sign-in link| ses
+  trab -->|certificates| ses
+  ses --> caixa
+```
+
+### Deploy and configuration
+
+```mermaid
+flowchart LR
+  push(["Push to main"]) --> ci["CI: tests, scanners,<br/>Terraform validate"]
+  ci --> mud{"Did anything shipped<br/>to production change?"}
+  mud -->|no| fim(["No deploy"])
+  mud -->|yes| apr["Manual approval<br/>(prod environment)"]
+  apr --> oidc["OIDC: short-lived<br/>AWS credential"]
+  oidc --> tf["Terraform plan + apply"]
+  tf --> aws["Lambdas, CloudFront,<br/>DynamoDB, S3, SQS, SES"]
+  ssm[("SSM Parameter Store<br/>URL and origin secret")] -.read at startup.-> aws
+```
+
+"Shipped to production" means application code (tests excluded), Go dependencies, the `Makefile`, the
+production Terraform and the deploy workflow itself. Docs, tests and CI go through CI without asking for
+a deploy. A manual deploy is still possible.
+
+### Issuing a certificate
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor A as Lawyer
+  participant W as Web Lambda
+  participant T as TST portal
+  participant Q as SQS queue
+  participant R as Worker Lambda
+  participant E as SES
+  A->>W: opens "Issue"
+  W->>T: asks for a captcha
+  W-->>A: shows the captcha (image and audio)
+  A->>W: CPF/CNPJ + captcha answer
+  W->>T: issues the CNDT (immediately)
+  alt wrong captcha
+    W-->>A: new captcha, keeping what was typed
+  else certificate issued
+    W->>Q: stores the request and publishes a message
+    W-->>A: "you will get it by email"
+    Q->>R: delivers the message
+    R->>R: runs the connectors without captcha, with retries
+    R->>E: one email with every PDF and the summary
+  end
+```
+
+Portals with a captcha are called right away, because the captcha expires within seconds; everything
+else is asynchronous. After sending, the worker deletes the PDFs; a bucket rule deletes anything left after 3 days.
+Messages that fail 5 times go to the dead-letter queue, which raises an alarm.
+
+## Public and private services
+
+**Public** means reachable from the internet without AWS credentials. **Private** means either not
+reachable from the internet at all (*network*), or reachable only with credentials (*credentials only*).
+
+| Service | Cloud service | Access | Who reaches it |
+|---|---|---|---|
+| Atesta website | CloudFront | **Public** | Any browser; inner pages need a session |
+| Web application | Lambda + Function URL | **Private** (credentials only) | Only CloudFront: the app rejects requests without the secret origin header |
+| Worker | Lambda | **Private** (network) | Only the queue (internal trigger) |
+| Request queue and dead-letter queue | SQS | **Private** (credentials only) | Both Lambdas, each through its own role |
+| Database | DynamoDB | **Private** (credentials only) | Both Lambdas and the operator's sign-up command |
+| Files (PDFs) | S3 | **Private** (credentials only) | Both Lambdas; public access blocked on the bucket |
+| Email sending | SES | **Private** (credentials only) | Both Lambdas, only as the domain's sender |
+| Configuration and secrets | SSM Parameter Store | **Private** (credentials only) | The Lambdas, at startup |
+| Alerts | SNS + CloudWatch | **Private** (credentials only) | Alarms; notices go by email to the operator |
+| Terraform state | S3 | **Private** (credentials only) | The deploy (OIDC role) and the operator |
+
+### What the app exposes
+
+| Route | No sign-in? | Purpose |
+|---|---|---|
+| `/entrar` | Yes | Ask for a sign-in link (same answer for any email, rate limited per email and per IP) |
+| `/entrar/confirmar` | Yes | Link page; only clicking **Entrar** (POST) uses up the link |
+| `/estaticos/*`, `/saude` | Yes | CSS, JS, images; health check |
+| `/emitir`, `/pedidos`, `/conectores`, `/guia` | No | The lawyer's work; each lawyer sees only their own requests |
+
+## External dependencies
+
+| Dependency | Called by | Notes |
+|---|---|---|
+| CNDT portal (TST) | Web Lambda and worker | Public API without sign-in; needs a captcha solved by the lawyer |
+| Lawyer's mailbox | SES | Delivers the sign-in link and the certificates |
+| Domain DNS provider | Operator (by hand) | Records for the domain, the certificate and email |
+| GitHub Actions | Operator | CI, deploy with approval and publishing this site |
+
+## Security
+
+See [Security and data protection](seguranca.md).

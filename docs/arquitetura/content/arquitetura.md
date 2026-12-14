@@ -1,0 +1,135 @@
+# Arquitetura e acesso
+
+## Diagramas
+
+Clique em um diagrama para abrir em tela cheia e dar zoom, ou use **Abrir em nova aba**.
+{ .screen-only }
+
+### Em produção: quem fala com quem
+
+```mermaid
+flowchart TB
+  adv(["Navegador do advogado"])
+
+  subgraph pub["PÚBLICO"]
+    cdn["CloudFront<br/>domínio próprio, HTTPS"]
+  end
+
+  subgraph priv["PRIVADO (conta AWS)"]
+    web["Lambda web<br/>páginas e captcha"]
+    fila[["Fila SQS<br/>+ fila de erros"]]
+    trab["Lambda trabalhador"]
+    db[("DynamoDB<br/>contas, sessões, pedidos")]
+    s3[("S3<br/>PDFs até o envio")]
+    ses["SES<br/>envio de e-mail"]
+  end
+
+  subgraph ext["TERCEIROS"]
+    tst["Portal do TST<br/>(CNDT)"]
+    outros["Outros portais<br/>(próximos conectores)"]
+    caixa(["Caixa de e-mail<br/>do advogado"])
+  end
+
+  adv -->|HTTPS| cdn
+  cdn -->|HTTPS + cabeçalho secreto| web
+  web --> db
+  web -->|PDF emitido| s3
+  web -->|captcha e emissão na hora| tst
+  web -->|pedido| fila
+  fila --> trab
+  trab --> db
+  trab -->|lê e apaga| s3
+  trab -.->|sem captcha| outros
+  web -->|link de acesso| ses
+  trab -->|certidões| ses
+  ses --> caixa
+```
+
+### Deploy e configuração
+
+```mermaid
+flowchart LR
+  push(["Push na main"]) --> ci["CI: testes, scanners,<br/>Terraform validate"]
+  ci --> mud{"Mudou algo<br/>de produção?"}
+  mud -->|não| fim(["Sem deploy"])
+  mud -->|sim| apr["Aprovação manual<br/>(environment prod)"]
+  apr --> oidc["OIDC: credencial<br/>temporária na AWS"]
+  oidc --> tf["Terraform plan + apply"]
+  tf --> aws["Lambdas, CloudFront,<br/>DynamoDB, S3, SQS, SES"]
+  ssm[("SSM Parameter Store<br/>URL e segredo de origem")] -.lido na partida.-> aws
+```
+
+O que conta como "algo de produção": código da aplicação (sem os testes), dependências Go, `Makefile`,
+o Terraform de produção e o próprio workflow de deploy. Documentação, testes e CI passam pelo CI sem
+pedir deploy. Um deploy manual continua possível.
+
+### Emissão de uma certidão
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor A as Advogado
+  participant W as Lambda web
+  participant T as Portal do TST
+  participant Q as Fila SQS
+  participant R as Lambda trabalhador
+  participant E as SES
+  A->>W: abre "Emitir"
+  W->>T: pede um captcha
+  W-->>A: mostra o captcha (imagem e áudio)
+  A->>W: CPF/CNPJ + resposta do captcha
+  W->>T: emite a CNDT (na hora)
+  alt captcha errado
+    W-->>A: novo captcha, sem perder o que foi digitado
+  else certidão emitida
+    W->>Q: grava o pedido e publica uma mensagem
+    W-->>A: "você receberá no e-mail"
+    Q->>R: entrega a mensagem
+    R->>R: roda os conectores sem captcha, com novas tentativas
+    R->>E: um e-mail com todos os PDFs e o resumo
+  end
+```
+
+Portais com captcha são consultados na hora, porque o captcha expira em segundos; o resto é assíncrono.
+Depois do envio, o trabalhador apaga os PDFs; uma regra do bucket apaga em 3 dias o que sobrar.
+Mensagens que falham 5 vezes vão para a fila de erros, que dispara um alarme.
+
+## Serviços públicos e privados
+
+**Público** é o que responde na internet sem credenciais da AWS. **Privado** é o que não tem endereço na
+internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com credencial*).
+
+| Serviço | Serviço na nuvem | Acesso | Quem chega nele |
+|---|---|---|---|
+| Site do Atesta | CloudFront | **Público** | Qualquer navegador; páginas internas exigem sessão |
+| Aplicação web | Lambda + Function URL | **Privado** (só com credencial) | Só o CloudFront: a aplicação recusa pedidos sem o cabeçalho secreto de origem |
+| Trabalhador | Lambda | **Privado** (rede) | Só a fila (gatilho interno) |
+| Fila de pedidos e fila de erros | SQS | **Privado** (só com credencial) | As duas Lambdas, pela role de cada uma |
+| Banco de dados | DynamoDB | **Privado** (só com credencial) | As duas Lambdas e o comando de cadastro do operador |
+| Arquivos (PDFs) | S3 | **Privado** (só com credencial) | As duas Lambdas; acesso público bloqueado no bucket |
+| Envio de e-mail | SES | **Privado** (só com credencial) | As duas Lambdas, só pelo remetente do domínio |
+| Configuração e segredos | SSM Parameter Store | **Privado** (só com credencial) | As Lambdas, na partida |
+| Alertas | SNS + CloudWatch | **Privado** (só com credencial) | Alarmes; avisos vão por e-mail ao operador |
+| Estado do Terraform | S3 | **Privado** (só com credencial) | O deploy (role OIDC) e o operador |
+
+### O que a aplicação expõe
+
+| Rota | Sem login? | Para quê |
+|---|---|---|
+| `/entrar` | Sim | Pedir o link de acesso (mesma resposta para qualquer e-mail, com limite por e-mail e por IP) |
+| `/entrar/confirmar` | Sim | Página do link; só o clique em **Entrar** (POST) consome o link |
+| `/estaticos/*`, `/saude` | Sim | CSS, JS, imagens; verificação de saúde |
+| `/emitir`, `/pedidos`, `/conectores`, `/guia` | Não | Uso do advogado; cada um só vê os próprios pedidos |
+
+## Dependências externas
+
+| Dependência | Quem chama | Observação |
+|---|---|---|
+| Portal da CNDT (TST) | Lambda web e trabalhador | API pública sem login; exige captcha resolvido pelo advogado |
+| Caixa de e-mail do advogado | SES | Entrega do link de acesso e das certidões |
+| Provedor de DNS do domínio | Operador (à mão) | Registros do domínio, do certificado e do e-mail |
+| GitHub Actions | Operador | CI, deploy com aprovação e publicação deste site |
+
+## Segurança
+
+Veja [Segurança e LGPD](seguranca.md).
