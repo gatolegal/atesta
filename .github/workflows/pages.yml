@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14.3' # a mesma do lock (requirements.txt); suba junto ao regerar o lock
+          python-version: '3.14' # a mesma do lock; o --require-hashes barra qualquer resolução diferente
       - run: pip install --require-hashes -r requirements.txt
       - run: mkdocs build --strict --site-dir site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
