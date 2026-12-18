@@ -110,3 +110,59 @@ resource "aws_cloudwatch_metric_alarm" "limite_portais" {
   treat_missing_data  = "notBreaching"
   alarm_actions       = [aws_sns_topic.alertas.arn]
 }
+
+# Leitura de documento por IA: token inválido, cota do dia esgotada ou
+# Cloudflare fora do ar. O advogado segue digitando; ninguém mais avisaria.
+resource "aws_cloudwatch_log_metric_filter" "leituras_falhas" {
+  name           = "${local.nome}-leituras-falhas"
+  log_group_name = aws_cloudwatch_log_group.web.name
+  pattern        = "{ $.evento = \"extracao\" && $.level = \"WARN\" }"
+  metric_transformation {
+    name          = "LeiturasComFalha"
+    namespace     = "Atesta"
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "leituras_falhas" {
+  alarm_name          = "${local.nome}-leitura-de-documento-falhando"
+  alarm_description   = "3+ leituras de documento falharam em 1 hora: veja nos logs o código da Cloudflare (3036 = cota do dia; HTTP 401 ou 403 = token)."
+  namespace           = "Atesta"
+  metric_name         = "LeiturasComFalha"
+  statistic           = "Sum"
+  period              = 3600
+  evaluation_periods  = 1
+  threshold           = 3
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alertas.arn]
+}
+
+resource "aws_cloudwatch_log_metric_filter" "token_ia" {
+  name           = "${local.nome}-token-ia-vencendo"
+  log_group_name = aws_cloudwatch_log_group.web.name
+  pattern        = "{ $.evento = \"token_ia_vencendo\" }"
+  metric_transformation {
+    name          = "TokenIAVencendo"
+    namespace     = "Atesta"
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+# Período de um dia: no máximo um e-mail por dia até a troca, e não um a cada
+# partida da Lambda.
+resource "aws_cloudwatch_metric_alarm" "token_ia" {
+  alarm_name          = "${local.nome}-token-ia-vencendo"
+  alarm_description   = "O token da Cloudflare venceu ou vence em até 7 dias: crie outro e rode make trocar-token-ia."
+  namespace           = "Atesta"
+  metric_name         = "TokenIAVencendo"
+  statistic           = "Sum"
+  period              = 86400
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alertas.arn]
+}

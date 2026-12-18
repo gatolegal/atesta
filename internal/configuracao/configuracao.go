@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/url"
 	"strings"
+	"time"
 )
 
 // Config reúne tudo que muda entre ambientes. Nada disso fica no código.
@@ -26,10 +27,24 @@ type Config struct {
 	TRT2FisicoURL   string
 	IAConta         string // Cloudflare; sem conta e token, a tela não oferece o envio de documento
 	IAToken         string
+	IATokenVence    string // AAAA-MM-DD; vazio ou "nunca" = sem aviso
 	IAModelo        string
 	IAURL           string
 	NivelLog        slog.Level
 	AdvogadosDev    []string // só memoria: e-mails cadastrados ao subir (cadastro é fechado)
+}
+
+// AntecedenciaAviso é quanto antes do vencimento o operador é avisado.
+const AntecedenciaAviso = 7 * 24 * time.Hour
+
+// TokenIAVencendo diz se o token da IA venceu ou vence em até 7 dias. Data
+// ilegível conta como vencendo: melhor um aviso a mais que a falta dele.
+func (c Config) TokenIAVencendo(agora time.Time) bool {
+	if c.IAToken == "" || c.IATokenVence == "" || c.IATokenVence == "nunca" {
+		return false
+	}
+	vence, err := time.Parse(time.DateOnly, c.IATokenVence)
+	return err != nil || !agora.Before(vence.Add(-AntecedenciaAviso))
 }
 
 // Carregar lê as variáveis ATESTA_*. getenv é os.Getenv (injetável nos testes).
@@ -56,6 +71,7 @@ func Carregar(getenv func(string) string) (Config, error) {
 		TRT2FisicoURL:   ler("TRT2_FISICO_URL", "https://aplicacoes10.trt2.jus.br"),
 		IAConta:         ler("IA_CONTA", ""),
 		IAToken:         ler("IA_TOKEN", ""),
+		IATokenVence:    ler("IA_TOKEN_VENCE", ""),
 		IAModelo:        ler("IA_MODELO", "@cf/google/gemma-4-26b-a4b-it"),
 		IAURL:           ler("IA_URL", "https://api.cloudflare.com/client/v4"),
 	}

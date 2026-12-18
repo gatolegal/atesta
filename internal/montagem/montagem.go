@@ -121,6 +121,11 @@ func Montar(ctx context.Context, cfg configuracao.Config, log *slog.Logger) (*Ap
 		Emissao: emi, Perfil: perf, Catalogo: catalogo,
 		Log: log, URLBase: cfg.URLBase, SegredoOrigem: cfg.SegredoOrigem,
 	}
+	// Vira alarme (infra/prod/observabilidade.tf). Na partida basta: as
+	// instâncias da Lambda são recicladas várias vezes por dia de uso.
+	if cfg.TokenIAVencendo(time.Now()) {
+		log.Warn("token da IA perto do vencimento; rode make trocar-token-ia", "evento", "token_ia_vencendo", "vence", cfg.IATokenVence)
+	}
 	if cfg.IAConta != "" && cfg.IAToken != "" {
 		servidor.Extracao = &extracao.Servico{Limitador: p.limitador, Log: log, Extrator: &ia.Cloudflare{
 			Cliente: clientePortais(cfg.URLBase), URLBase: cfg.IAURL, Conta: cfg.IAConta, Token: cfg.IAToken, Modelo: cfg.IAModelo,

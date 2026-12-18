@@ -3,6 +3,7 @@ package configuracao_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gatolegal/atesta/internal/configuracao"
 )
@@ -37,6 +38,21 @@ func TestCarregar(t *testing.T) {
 
 	if _, err := configuracao.Carregar(ambiente(map[string]string{"ATESTA_URL_BASE": "javascript:alert(1)"})); err == nil {
 		t.Error("URL base inválida deveria falhar")
+	}
+}
+
+// Risco: o token da IA vencer e a leitura parar sem ninguém ser avisado.
+func TestTokenIAVencendo(t *testing.T) {
+	agora := time.Date(2027, 3, 11, 10, 0, 0, 0, time.UTC)
+	for vence, want := range map[string]bool{
+		"2027-03-18": true, "2027-03-19": false, "2027-03-01": true, "18/03/2027": true, "nunca": false, "": false,
+	} {
+		if got := (configuracao.Config{IAToken: "t", IATokenVence: vence}).TokenIAVencendo(agora); got != want {
+			t.Errorf("vence %q: %v; esperado %v", vence, got, want)
+		}
+	}
+	if (configuracao.Config{IATokenVence: "2027-03-01"}).TokenIAVencendo(agora) {
+		t.Error("sem token não há o que avisar")
 	}
 }
 

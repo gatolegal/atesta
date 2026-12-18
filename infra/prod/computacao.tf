@@ -101,6 +101,8 @@ resource "aws_lambda_function" "web" {
   timeout          = 30 # inclui a emissão síncrona dos portais com captcha
   environment { variables = local.ambiente_comum }
   depends_on = [aws_cloudwatch_log_group.web, aws_iam_role_policy.web]
+  # scripts/trocar-token-ia.sh muda a descrição para reciclar as instâncias.
+  lifecycle { ignore_changes = [description] }
 }
 
 # Pública, mas recusa (no código) quem não traz o cabeçalho secreto do CloudFront.
