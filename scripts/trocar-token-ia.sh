@@ -42,8 +42,7 @@ vence=$(jq -r '.result.expires_on // empty | .[:10]' <<<"$dados")
 [[ -n $vence ]] || { vence=nunca; echo "Atenção: token sem validade. Recomendamos 90 dias."; }
 
 gravar() { # nome tipo; valor pela entrada padrão
-  jq -Rs --arg n "$PREFIXO/$1" --arg t "$2" '{Name: $n, Type: $t, Value: ., Overwrite: true}' |
-    aws ssm put-parameter --cli-input-json file:///dev/stdin --output text >/dev/null ||
+  aws ssm put-parameter --name "$PREFIXO/$1" --type "$2" --value file:///dev/stdin --overwrite --output text >/dev/null ||
     falhar "não gravou $PREFIXO/$1; os anteriores podem já ter mudado. Rode de novo: repetir é seguro"
 }
 # O token vai por último: se algo falhar antes, o antigo continua valendo.
