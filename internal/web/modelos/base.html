@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#16233b">
 {{if .Atualizar}}<meta http-equiv="refresh" content="5">{{end}}
 <title>{{.Titulo}} · Atesta</title>
-<link rel="stylesheet" href="/estaticos/app.css">
-<link rel="icon" href="/estaticos/logo.svg" type="image/svg+xml">
-<link rel="manifest" href="/estaticos/manifest.webmanifest">
-<script src="/estaticos/app.js" defer></script>
+<link rel="stylesheet" href="{{estatico "app.css"}}">
+<link rel="icon" href="{{estatico "logo.svg"}}" type="image/svg+xml">
+<link rel="manifest" href="{{estatico "manifest.webmanifest"}}">
+<script src="{{estatico "app.js"}}" defer></script>
 </head>
 <body>
 <header class="topo">
-  <a class="marca" href="/"><img src="/estaticos/logo.svg" alt="" width="28" height="28"><span>Atesta</span></a>
+  <a class="marca" href="/"><img src="{{estatico "logo.svg"}}" alt="" width="28" height="28"><span>Atesta</span></a>
   {{if .Advogado}}
   <nav class="menu">
     <a href="/emitir">Emitir</a>
@@ -29,7 +29,7 @@
 </main>
 <footer class="rodape">
   <p>Atesta · certidões sem fila</p>
-  <p class="assinatura">powered by <img src="/estaticos/gatolegal.png" alt="Gato Legal" width="92" height="22"></p>
+  <p class="assinatura">powered by <img src="{{estatico "gatolegal.png"}}" alt="Gato Legal" width="92" height="22"></p>
 </footer>
 </body>
 </html>

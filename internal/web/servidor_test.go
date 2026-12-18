@@ -356,7 +356,7 @@ func TestAssinaturaGatoLegal_VisivelEServida(t *testing.T) {
 	a := novoAmbiente(t, "")
 	c := a.cliente(t)
 	resp, corpo := c.get(t, "/entrar")
-	for _, trecho := range []string{"powered by", `src="/estaticos/gatolegal.png"`, `alt="Gato Legal"`} {
+	for _, trecho := range []string{"powered by", `/gatolegal.png"`, `alt="Gato Legal"`} {
 		if !strings.Contains(corpo, trecho) {
 			t.Errorf("rodapé sem %s", trecho)
 		}
@@ -434,5 +434,27 @@ func TestObservacaoDoConector_VisivelNoGuiaENosConectores(t *testing.T) {
 		if _, corpo := c.get(t, caminho); !strings.Contains(corpo, "não inclui &lt;físicos&gt;.") {
 			t.Errorf("%s sem a observação", caminho)
 		}
+	}
+}
+
+// Risco: depois de um deploy, a página nova rodar com o script antigo do cache.
+func TestEstaticos_VersaoNoCaminho(t *testing.T) {
+	a := novoAmbiente(t, "")
+	c := a.cliente(t)
+	_, html := c.get(t, "/entrar")
+	caminhos := regexp.MustCompile(`"(/estaticos/[^"]+)"`).FindAllStringSubmatch(html, -1)
+	if len(caminhos) < 5 {
+		t.Fatalf("estáticos na página = %v", caminhos)
+	}
+	for _, m := range caminhos {
+		resp, _ := c.get(t, m[1])
+		if resp.StatusCode != http.StatusOK || !strings.Contains(resp.Header.Get("Cache-Control"), "immutable") {
+			t.Errorf("%s: %d, cache %q", m[1], resp.StatusCode, resp.Header.Get("Cache-Control"))
+		}
+	}
+	// Versão de outro deploy: atende sem guardar, para não fixar o conteúdo errado.
+	resp, _ := c.get(t, "/estaticos/outra/app.js")
+	if resp.StatusCode != http.StatusOK || resp.Header.Get("Cache-Control") != "no-store" {
+		t.Errorf("versão antiga: %d, cache %q", resp.StatusCode, resp.Header.Get("Cache-Control"))
 	}
 }

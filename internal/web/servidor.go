@@ -3,10 +3,13 @@
 package web
 
 import (
+	"crypto/sha256"
 	"embed"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"log/slog"
@@ -42,20 +45,26 @@ type Servidor struct {
 	SegredoOrigem string
 
 	paginas map[string]*template.Template
+	versao  string // dos estáticos; muda quando algum arquivo muda
 }
 
 // Rotas monta o roteador com os middlewares.
 func (s *Servidor) Rotas() (http.Handler, error) {
-	if err := s.carregarModelos(); err != nil {
-		return nil, err
-	}
 	estaticos, err := fs.Sub(estaticosFS, "estaticos")
 	if err != nil {
 		return nil, err
 	}
+	if s.versao, err = versaoDe(estaticos); err != nil {
+		return nil, err
+	}
+	if err := s.carregarModelos(); err != nil {
+		return nil, err
+	}
 
 	mux := http.NewServeMux()
-	mux.Handle("GET /estaticos/", cacheLongo(http.StripPrefix("/estaticos/", http.FileServerFS(estaticos))))
+	arquivos := http.FileServerFS(estaticos)
+	mux.Handle("GET /estaticos/{arquivo}", comCache("public, max-age=3600", http.StripPrefix("/estaticos/", arquivos)))
+	mux.Handle("GET /estaticos/{versao}/{arquivo}", s.estaticoVersionado(arquivos))
 	mux.HandleFunc("GET /saude", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /{$}", s.inicio)
 
@@ -91,11 +100,40 @@ func (s *Servidor) Rotas() (http.Handler, error) {
 
 func (s *Servidor) https() bool { return strings.HasPrefix(s.URLBase, "https://") }
 
-func cacheLongo(h http.Handler) http.Handler {
+func comCache(politica string, h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "public, max-age=3600")
+		w.Header().Set("Cache-Control", politica)
 		h.ServeHTTP(w, r)
 	})
+}
+
+// estaticoVersionado serve /estaticos/<versão>/<arquivo>. A versão vai no
+// caminho porque o CloudFront ignora a query string na chave do cache. Versão
+// diferente da atual (página aberta antes ou durante um deploy) é atendida,
+// mas sem cache: guardar aqui o conteúdo errado duraria um ano.
+func (s *Servidor) estaticoVersionado(arquivos http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		versao, politica := r.PathValue("versao"), "no-store"
+		if versao == s.versao {
+			politica = "public, max-age=31536000, immutable"
+		}
+		comCache(politica, http.StripPrefix("/estaticos/"+versao+"/", arquivos)).ServeHTTP(w, r)
+	})
+}
+
+// versaoDe resume nome e conteúdo dos arquivos.
+func versaoDe(arquivos fs.FS) (string, error) {
+	h := sha256.New()
+	err := fs.WalkDir(arquivos, ".", func(nome string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := fs.ReadFile(arquivos, nome)
+		fmt.Fprintf(h, "%s %d\n", nome, len(b))
+		h.Write(b)
+		return err
+	})
+	return hex.EncodeToString(h.Sum(nil))[:12], err
 }
 
 // --- sessão
@@ -514,11 +552,15 @@ var funcoes = template.FuncMap{
 	},
 }
 
+func (s *Servidor) estatico(arquivo string) string {
+	return "/estaticos/" + s.versao + "/" + arquivo
+}
+
 func (s *Servidor) carregarModelos() error {
 	paginas := []string{"entrar", "link-enviado", "confirmar", "emitir", "captcha", "pedido", "pedidos", "conectores", "guia", "erro"}
 	s.paginas = make(map[string]*template.Template, len(paginas))
 	for _, p := range paginas {
-		t, err := template.New("base.html").Funcs(funcoes).ParseFS(modelosFS, "modelos/base.html", "modelos/"+p+".html")
+		t, err := template.New("base.html").Funcs(funcoes).Funcs(template.FuncMap{"estatico": s.estatico}).ParseFS(modelosFS, "modelos/base.html", "modelos/"+p+".html")
 		if err != nil {
 			return err
 		}
