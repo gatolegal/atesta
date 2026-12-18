@@ -82,9 +82,10 @@ func (b *Banco) Criar(_ context.Context, a advogado.Advogado) error {
 func (b *Banco) Atualizar(_ context.Context, a advogado.Advogado) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if _, ok := b.advogados[a.ID]; !ok {
-		return aplicacao.ErrNaoEncontrado
+	if atual, ok := b.advogados[a.ID]; !ok || atual.Versao != a.Versao {
+		return aplicacao.ErrConflitoDeVersao
 	}
+	a.Versao++
 	b.advogados[a.ID] = copiarAdvogado(a)
 	return nil
 }

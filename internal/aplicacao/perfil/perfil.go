@@ -44,6 +44,26 @@ func (s *Servico) ConfigurarConectores(ctx context.Context, adv advogado.Advogad
 			return adv, ErrConectorInexistente
 		}
 	}
-	adv.DefinirConectores(codigos)
-	return adv, s.Advogados.Atualizar(ctx, adv)
+	return s.alterar(ctx, adv, func(a *advogado.Advogado) {
+		a.DefinirConectores(codigos)
+	})
+}
+
+// alterar aplica a mudança e grava. Se outra aba gravou antes, relê a conta e
+// reaplica só esta mudança, sem desfazer a outra.
+func (s *Servico) alterar(ctx context.Context, adv advogado.Advogado, mudar func(*advogado.Advogado)) (advogado.Advogado, error) {
+	for tentativa := 0; ; tentativa++ {
+		mudar(&adv)
+		err := s.Advogados.Atualizar(ctx, adv)
+		if err == nil {
+			adv.Versao++
+			return adv, nil
+		}
+		if !errors.Is(err, aplicacao.ErrConflitoDeVersao) || tentativa == 2 {
+			return adv, err
+		}
+		if adv, err = s.Advogados.BuscarPorID(ctx, adv.ID); err != nil {
+			return adv, err
+		}
+	}
 }

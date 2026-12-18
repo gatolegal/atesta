@@ -98,6 +98,16 @@ func TestAdvogado_ContaUnicaPorEmailMesmoEmCorrida(t *testing.T) {
 	if err := d.Atualizar(ctx, a); err != nil {
 		t.Fatal(err)
 	}
+	if a, err = d.BuscarPorID(ctx, a.ID); err != nil || len(a.ConectoresAtivos) != 0 {
+		t.Fatalf("depois de atualizar = %+v, %v", a, err)
+	}
+	// Risco: uma gravação com a conta desatualizada desfazer a mais recente.
+	if err := d.Atualizar(ctx, a); err != nil {
+		t.Fatalf("segunda gravação: %v", err)
+	}
+	if err := d.Atualizar(ctx, a); !errors.Is(err, aplicacao.ErrConflitoDeVersao) {
+		t.Fatalf("gravação desatualizada: erro = %v; esperado ErrConflitoDeVersao", err)
+	}
 }
 
 func TestPedido_TravaOtimistaEListagem(t *testing.T) {

@@ -18,6 +18,7 @@ type Advogado struct {
 	Email            string
 	ConectoresAtivos []string
 	CriadoEm         time.Time
+	Versao           int // trava otimista no repositório
 }
 
 // Novo cria o perfil com o e-mail normalizado e os conectores iniciais.

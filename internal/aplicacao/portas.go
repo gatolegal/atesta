@@ -107,6 +107,9 @@ type RepositorioAdvogados interface {
 	BuscarPorEmail(ctx context.Context, email string) (advogado.Advogado, error)
 	// Criar falha com ErrConflitoDeVersao se o e-mail já tiver conta.
 	Criar(ctx context.Context, a advogado.Advogado) error
+	// Atualizar grava com trava otimista: falha com ErrConflitoDeVersao se a
+	// versão gravada não for a.Versao (ou se a conta não existir). Em caso de
+	// sucesso, a versão gravada passa a ser a.Versao+1.
 	Atualizar(ctx context.Context, a advogado.Advogado) error
 }
 

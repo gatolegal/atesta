@@ -119,7 +119,14 @@ func lerAdvogado(item map[string]av) (advogado.Advogado, error) {
 	if err := json.Unmarshal([]byte(texto(item, "dados")), &dto); err != nil {
 		return advogado.Advogado{}, fmt.Errorf("advogado corrompido: %w", err)
 	}
-	return advogado.Advogado{ID: dto.ID, Email: dto.Email, ConectoresAtivos: dto.Conectores, CriadoEm: dto.CriadoEm}, nil
+	versao := 0 // conta nunca alterada, ou anterior à trava
+	if _, ok := item["versao"]; ok {
+		var err error
+		if versao, err = inteiro(item, "versao"); err != nil {
+			return advogado.Advogado{}, fmt.Errorf("advogado %s com versão corrompida: %w", dto.ID, err)
+		}
+	}
+	return advogado.Advogado{Versao: versao, ID: dto.ID, Email: dto.Email, ConectoresAtivos: dto.Conectores, CriadoEm: dto.CriadoEm}, nil
 }
 
 func (d *Dynamo) BuscarPorID(ctx context.Context, id string) (advogado.Advogado, error) {
@@ -165,11 +172,17 @@ func (d *Dynamo) Atualizar(ctx context.Context, a advogado.Advogado) error {
 	if err != nil {
 		return err
 	}
-	_, err = d.Cliente.PutItem(ctx, &dynamodb.PutItemInput{
-		TableName: &d.Tabela, Item: item, ConditionExpression: aws.String("attribute_exists(pk)"),
-	})
+	item["versao"] = n(int64(a.Versao + 1))
+	entrada := &dynamodb.PutItemInput{TableName: &d.Tabela, Item: item}
+	if a.Versao == 0 {
+		entrada.ConditionExpression = aws.String("attribute_exists(pk) AND attribute_not_exists(versao)")
+	} else {
+		entrada.ConditionExpression = aws.String("versao = :v")
+		entrada.ExpressionAttributeValues = map[string]av{":v": n(int64(a.Versao))}
+	}
+	_, err = d.Cliente.PutItem(ctx, entrada)
 	if condicaoFalhou(err) {
-		return aplicacao.ErrNaoEncontrado
+		return aplicacao.ErrConflitoDeVersao
 	}
 	return err
 }
