@@ -23,12 +23,16 @@ primeiro conector e leva direto à primeira emissão.
 | Portal | Certidão | Situação | Interação do advogado |
 |---|---|---|---|
 | TST | Certidão Negativa de Débitos Trabalhistas (CNDT) | ✅ disponível | Digitar o captcha do portal (1 campo) |
-| TRT 2ª Região | Ações trabalhistas | 🔜 próximo | — |
+| TRT 2ª Região | Ações trabalhistas, processos eletrônicos (PJe) | ✅ disponível | Digitar o captcha do portal (1 campo) |
+| TRT 2ª Região | Ações trabalhistas, processos físicos | 🔜 próximo | — |
 | CJF | Certidão unificada da Justiça Federal | 🔜 | — |
 | TJSP (eSAJ) | Certidões de 1ª instância | 🔜 | — |
 | Prefeitura de SP | Tributos mobiliários/imobiliários | 🔜 | — |
 | Receita/PGFN | CND federal (via SERPRO) | 🔜 | — |
 | CNIB, ONR, CNB | Indisponibilidade, registro de imóveis, notas | 🔜 | provavelmente login do advogado |
+
+A certidão do TRT2 vem do portal como página: o Atesta confere o documento pesquisado e gera o PDF com o
+texto integral e o código de verificação. Ela não inclui processos físicos nem arquivados definitivamente.
 
 Os conectores são desenvolvidos **um por vez**, sempre pelo caminho que exige menos interação.
 
@@ -38,7 +42,7 @@ Os conectores são desenvolvidos **um por vez**, sempre pelo caminho que exige m
 flowchart LR
   A[Advogado<br/>celular/computador] -->|HTTPS| CF[CloudFront]
   CF --> W[Lambda web<br/>Go]
-  W -->|captcha na hora| TST[Portal TST]
+  W -->|captcha na hora| TST[Portais com captcha<br/>TST e TRT2]
   W --> DB[(DynamoDB)]
   W --> S3[(S3<br/>certidões temporárias)]
   W --> Q[[SQS]]
@@ -48,7 +52,7 @@ flowchart LR
 ```
 
 1. O advogado digita o CPF/CNPJ (com CNPJ alfanumérico).
-2. Os captchas aparecem um por vez, e a certidão é emitida na hora (o do TST vale 60 s). Um captcha
+2. Os captchas aparecem um por vez, e a certidão é emitida na hora (a imagem vale 60 s). Um captcha
    errado só refaz aquele portal, e qualquer um pode ser pulado. Dá para retomar o pedido em até 24 horas.
 3. Depois do último captcha, o pedido vai para a fila; o trabalhador consulta os demais portais em paralelo, com novas tentativas
    quando o portal está instável.
@@ -72,6 +76,8 @@ cmd/web, cmd/trabalhador     executáveis (local e Lambda)
 internal/dominio             CPF/CNPJ, consultado, pedido, certidão, advogado
 internal/aplicacao           casos de uso e portas
 internal/conectores/tst      conector da CNDT
+internal/conectores/trt2     conector das ações trabalhistas do TRT2 (PJe)
+internal/conectores/pdf      PDF de texto, para portais que devolvem a certidão como página
 internal/infra               AWS, memória, e-mail MIME, adaptador Lambda
 internal/web                 páginas, CSS e JS sem framework
 infra/bootstrap, infra/prod  Terraform
@@ -87,7 +93,7 @@ make dev EMAIL_DEV=voce@exemplo.com.br
 ```
 
 Os e-mails (link de acesso e certidões) são gravados em `tmp/emails/*.eml` e também aparecem no log.
-A emissão consulta o portal real do TST.
+A emissão consulta os portais reais (TST e TRT2).
 
 ```bash
 make testar             # testes unitários
@@ -109,6 +115,7 @@ make verificar          # tudo que roda antes de cada push
 | `ATESTA_SEGREDO_ORIGEM` | — | Cabeçalho secreto do CloudFront (produção) |
 | `ATESTA_SSM_PREFIXO` | — | Lê os parâmetros acima do SSM (produção) |
 | `ATESTA_TST_URL` | portal oficial | Base do portal da CNDT |
+| `ATESTA_TRT2_URL` | portal oficial | Base do portal de certidões do TRT2 |
 | `ATESTA_NIVEL_LOG` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` |
 | `ATESTA_ADVOGADOS_DEV` | — | Só em dev: e-mails (separados por vírgula) cadastrados ao subir |
 

@@ -25,7 +25,7 @@ flowchart TB
   end
 
   subgraph ext["TERCEIROS"]
-    tst["Portal do TST<br/>(CNDT)"]
+    tst["Portais com captcha<br/>(TST e TRT2)"]
     outros["Outros portais<br/>(próximos conectores)"]
     caixa(["Caixa de e-mail<br/>do advogado"])
   end
@@ -126,7 +126,8 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 
 | Dependência | Quem chama | Observação |
 |---|---|---|
-| Portal da CNDT (TST) | Lambda web e trabalhador | API pública sem login; exige captcha resolvido pelo advogado |
+| Portal da CNDT (TST) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado |
+| Portal de certidões do TRT2 (PJe) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado. Devolve uma página, e o Atesta gera o PDF |
 | Caixa de e-mail do advogado | SES | Entrega do link de acesso e das certidões |
 | Provedor de DNS do domínio | Operador (à mão) | Registros do domínio, do certificado e do e-mail |
 | GitHub Actions | Operador | CI, deploy com aprovação e publicação deste site |

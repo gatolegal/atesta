@@ -25,7 +25,7 @@ flowchart TB
   end
 
   subgraph ext["THIRD PARTIES"]
-    tst["TST portal<br/>(CNDT)"]
+    tst["Portals with captcha<br/>(TST and TRT2)"]
     outros["Other portals<br/>(next connectors)"]
     caixa(["Lawyer's<br/>mailbox"])
   end
@@ -125,7 +125,8 @@ reachable from the internet at all (*network*), or reachable only with credentia
 
 | Dependency | Called by | Notes |
 |---|---|---|
-| CNDT portal (TST) | Web Lambda and worker | Public API without sign-in; needs a captcha solved by the lawyer |
+| CNDT portal (TST) | Web Lambda | Public API without sign-in; needs a captcha solved by the lawyer |
+| TRT2 certificate portal (PJe) | Web Lambda | Public API without sign-in; needs a captcha solved by the lawyer. Returns a web page, and Atesta generates the PDF |
 | Lawyer's mailbox | SES | Delivers the sign-in link and the certificates |
 | Domain DNS provider | Operator (by hand) | Records for the domain, the certificate and email |
 | GitHub Actions | Operator | CI, deploy with approval and publishing this site |

@@ -25,12 +25,16 @@ the first connector and goes straight to the first issuance.
 | Portal | Certificate | Status | Lawyer interaction |
 |---|---|---|---|
 | TST | Labor debt clearance certificate (CNDT) | ✅ available | Type the portal's captcha (1 field) |
-| TRT 2nd Region | Labor lawsuits | 🔜 next | — |
+| TRT 2nd Region | Labor lawsuits, electronic cases (PJe) | ✅ available | Type the portal's captcha (1 field) |
+| TRT 2nd Region | Labor lawsuits, paper cases | 🔜 next | — |
 | CJF | Unified Federal Justice certificate | 🔜 | — |
 | TJSP (eSAJ) | State court, first instance | 🔜 | — |
 | São Paulo City Hall | Municipal tax clearance | 🔜 | — |
 | Federal Revenue/PGFN | Federal tax clearance (via SERPRO) | 🔜 | — |
 | CNIB, ONR, CNB | Asset freezes, property and notary records | 🔜 | likely lawyer login |
+
+The TRT2 portal returns the certificate as a web page: Atesta checks the searched document and generates a
+PDF with the full text and the verification code. It does not cover paper cases or permanently archived ones.
 
 Connectors are built **one at a time**, always choosing the path with the least user interaction.
 
@@ -40,7 +44,7 @@ Connectors are built **one at a time**, always choosing the path with the least 
 flowchart LR
   A[Lawyer<br/>phone/desktop] -->|HTTPS| CF[CloudFront]
   CF --> W[web Lambda<br/>Go]
-  W -->|captcha right away| TST[TST portal]
+  W -->|captcha right away| TST[Portals with captcha<br/>TST and TRT2]
   W --> DB[(DynamoDB)]
   W --> S3[(S3<br/>temporary certificates)]
   W --> Q[[SQS]]
@@ -50,7 +54,7 @@ flowchart LR
 ```
 
 1. The lawyer types the CPF/CNPJ (alphanumeric CNPJ supported).
-2. Captchas show up one at a time and each certificate is issued right away (the TST captcha expires in
+2. Captchas show up one at a time and each certificate is issued right away (the image expires in
    60 s). A wrong captcha only repeats that portal, and any of them can be skipped. The request can be
    resumed for 24 hours.
 3. After the last captcha, the request goes to a queue; the worker queries the other portals in parallel, retrying when a
@@ -79,7 +83,7 @@ make dev        # http://localhost:8080 with in-memory data; account: dev@atesta
 ```
 
 Emails (sign-in link and certificates) are written to `tmp/emails/*.eml` and also logged. Issuing a
-certificate calls the real TST portal.
+certificate calls the real portals (TST and TRT2).
 
 ```bash
 make testar             # unit tests
