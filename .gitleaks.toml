@@ -3,6 +3,6 @@
 useDefault = true
 
 [allowlist]
-description = "Artefatos locais e fixture pública de captcha do TST (token expirado, sem valor secreto)"
-paths = ['''(^|/)\.terraform/''', '''(^|/)dist/''', '''(^|/)tmp/''', '''internal/conectores/tst/testdata/captcha\.json''']
+description = "Artefatos locais e fixtures públicas de captcha do TST e do TRT2 (tokens expirados, sem valor secreto)"
+paths = ['''(^|/)\.terraform/''', '''(^|/)dist/''', '''(^|/)tmp/''', '''internal/conectores/(tst|trt2)/testdata/captcha\.json''']
 regexes = ['''MTc5NjkxMTU2MDIxMQ''']
