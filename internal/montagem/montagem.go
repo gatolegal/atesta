@@ -20,6 +20,7 @@ import (
 	"github.com/gatolegal/atesta/internal/aplicacao"
 	"github.com/gatolegal/atesta/internal/aplicacao/autenticacao"
 	"github.com/gatolegal/atesta/internal/aplicacao/emissao"
+	"github.com/gatolegal/atesta/internal/aplicacao/extracao"
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
 	"github.com/gatolegal/atesta/internal/conectores/trt2"
 	"github.com/gatolegal/atesta/internal/conectores/trt2fisico"
@@ -27,6 +28,7 @@ import (
 	"github.com/gatolegal/atesta/internal/configuracao"
 	awsinfra "github.com/gatolegal/atesta/internal/infra/aws"
 	"github.com/gatolegal/atesta/internal/infra/email"
+	"github.com/gatolegal/atesta/internal/infra/ia"
 	"github.com/gatolegal/atesta/internal/infra/memoria"
 	"github.com/gatolegal/atesta/internal/web"
 )
@@ -118,6 +120,11 @@ func Montar(ctx context.Context, cfg configuracao.Config, log *slog.Logger) (*Ap
 		},
 		Emissao: emi, Perfil: perf, Catalogo: catalogo,
 		Log: log, URLBase: cfg.URLBase, SegredoOrigem: cfg.SegredoOrigem,
+	}
+	if cfg.IAConta != "" && cfg.IAToken != "" {
+		servidor.Extracao = &extracao.Servico{Limitador: p.limitador, Log: log, Extrator: &ia.Cloudflare{
+			Cliente: clientePortais(cfg.URLBase), URLBase: cfg.IAURL, Conta: cfg.IAConta, Token: cfg.IAToken, Modelo: cfg.IAModelo,
+		}}
 	}
 	h, err := servidor.Rotas()
 	if err != nil {

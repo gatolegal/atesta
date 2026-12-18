@@ -12,7 +12,7 @@ EMAIL_DEV ?= dev@atesta.local
 # "make" sem alvo só testa: nunca sobe servidor (ferramentas como o autobuild do CodeQL rodam "make").
 .DEFAULT_GOAL := testar
 
-.PHONY: dev cadastrar testar testar-integracao verificar formato vet vulnerabilidades gosec iac segredos build infra-plan infra-apply
+.PHONY: dev cadastrar testar testar-integracao testar-ia verificar formato vet vulnerabilidades gosec iac segredos build infra-plan infra-apply
 
 dev: ## roda local em memória (conta: EMAIL_DEV); e-mails viram .eml em tmp/emails
 	ATESTA_ADVOGADOS_DEV=$(EMAIL_DEV) go run ./cmd/web
@@ -28,6 +28,9 @@ testar-integracao: ## adaptadores AWS contra o DynamoDB Local (Docker)
 	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do curl -s -o /dev/null http://localhost:8000 && break; sleep 1; done
 	ATESTA_TESTE_DYNAMO=http://localhost:8000 go test -race -count=1 -tags integracao ./internal/infra/aws/; \
 	  status=$$?; docker stop atesta-dynamo >/dev/null; exit $$status
+
+testar-ia: ## mede a leitura de documentos na API real (gasta a cota gratuita): exporte ATESTA_IA_CONTA e ATESTA_IA_TOKEN antes
+	go test -count=1 -v -tags ia -run TestQualidade ./internal/infra/ia/
 
 verificar: formato vet testar testar-integracao vulnerabilidades gosec iac segredos ## tudo que roda antes de cada push
 	@echo "verificar: OK"

@@ -88,7 +88,7 @@ type FormularioPortal struct {
 	URL       string
 	Orgao     string // sigla para o botão, ex.: "TRT2"
 	Campos    []CampoPortal
-	CampoNome string // o advogado digita o nome, que não passa pelo Atesta
+	CampoNome string // o advogado confere o nome, que vai direto do navegador
 }
 
 // CampoPortal é um campo já preenchido do formulário.
@@ -157,6 +157,23 @@ type Sessoes interface {
 	Criar(ctx context.Context, hash, advogadoID string, expiraEm time.Time) error
 	Buscar(ctx context.Context, hash string) (advogadoID string, expiraEm time.Time, err error)
 	Apagar(ctx context.Context, hash string) error
+}
+
+// ErrExtracaoIndisponivel cobre qualquer falha da IA: o advogado digita os dados.
+var ErrExtracaoIndisponivel = errors.New("leitura de documento indisponível")
+
+// Arquivo é um documento enviado pelo advogado. Só existe na memória.
+type Arquivo struct {
+	Tipo     string // image/jpeg, image/png, image/webp ou application/pdf
+	Conteudo []byte
+}
+
+// DadosExtraidos é o palpite da IA, ainda sem validação. Campo vazio = não achou.
+type DadosExtraidos struct{ Documento, Nome string }
+
+// ExtratorDocumentos lê quem é o titular de um documento.
+type ExtratorDocumentos interface {
+	Extrair(ctx context.Context, a Arquivo) (DadosExtraidos, error)
 }
 
 // LimitadorTaxa conta eventos por chave em uma janela de tempo.

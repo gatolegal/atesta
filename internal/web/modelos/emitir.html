@@ -15,6 +15,14 @@
   <p>Nenhum conector ativo. <a href="/guia">Veja o guia</a> para começar.</p>
 {{else}}
 <form method="post" action="/emitir" class="formulario" data-enviando="Emitindo…">
+  {{if .LeDocumento}}
+  <div class="envio" data-ler-documento="/emitir/documento" data-limite="{{.LimiteArquivo}}" hidden>
+    <label for="arquivo">Ler de um documento <small class="apoio">(opcional)</small></label>
+    <input id="arquivo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-describedby="leitura sobre-leitura">
+    <p id="leitura" role="status"></p>
+    <p class="apoio" id="sobre-leitura">Foto ou PDF de RG, CNH (inclusive a digital), cartão CNPJ ou contrato social. O arquivo é lido por uma IA da Cloudflare, que pode processá-lo fora do Brasil; ela declara que não o guarda nem treina com ele. O Atesta também não o guarda.</p>
+  </div>
+  {{end}}
   <label for="documento">CPF ou CNPJ do consultado</label>
   <input id="documento" name="documento" required maxlength="18" autocomplete="off" autocapitalize="characters"
          spellcheck="false" placeholder="000.000.000-00" value="{{.Documento}}" data-mascara-documento autofocus>

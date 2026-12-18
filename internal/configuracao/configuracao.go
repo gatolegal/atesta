@@ -24,6 +24,10 @@ type Config struct {
 	TSTURL          string
 	TRT2URL         string
 	TRT2FisicoURL   string
+	IAConta         string // Cloudflare; sem conta e token, a tela não oferece o envio de documento
+	IAToken         string
+	IAModelo        string
+	IAURL           string
 	NivelLog        slog.Level
 	AdvogadosDev    []string // só memoria: e-mails cadastrados ao subir (cadastro é fechado)
 }
@@ -50,6 +54,10 @@ func Carregar(getenv func(string) string) (Config, error) {
 		TSTURL:          ler("TST_URL", "https://cndt-certidao.tst.jus.br"),
 		TRT2URL:         ler("TRT2_URL", "https://pje.trt2.jus.br"),
 		TRT2FisicoURL:   ler("TRT2_FISICO_URL", "https://aplicacoes10.trt2.jus.br"),
+		IAConta:         ler("IA_CONTA", ""),
+		IAToken:         ler("IA_TOKEN", ""),
+		IAModelo:        ler("IA_MODELO", "@cf/google/gemma-4-26b-a4b-it"),
+		IAURL:           ler("IA_URL", "https://api.cloudflare.com/client/v4"),
 	}
 	for _, e := range strings.Split(ler("ADVOGADOS_DEV", ""), ",") {
 		if e = strings.TrimSpace(e); e != "" {
@@ -63,6 +71,10 @@ func Carregar(getenv func(string) string) (Config, error) {
 	u, err := url.Parse(c.URLBase)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
 		return c, errors.New("ATESTA_URL_BASE deve ser uma URL http(s) absoluta")
+	}
+	// O token da IA e o documento vão para esta URL: só com TLS, menos em testes locais.
+	if ia, err := url.Parse(c.IAURL); err != nil || ia.Host == "" || ia.Scheme != "https" && (ia.Scheme != "http" || ia.Hostname() != "127.0.0.1") {
+		return c, errors.New("ATESTA_IA_URL deve usar https")
 	}
 	switch c.Adaptadores {
 	case "memoria":

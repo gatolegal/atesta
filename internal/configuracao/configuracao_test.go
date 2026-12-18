@@ -39,3 +39,15 @@ func TestCarregar(t *testing.T) {
 		t.Error("URL base inválida deveria falhar")
 	}
 }
+
+// Risco: token da IA e documento do consultado trafegarem sem criptografia.
+func TestIAURL_SoHTTPS(t *testing.T) {
+	for u, ok := range map[string]bool{
+		"https://api.cloudflare.com/client/v4": true, "http://127.0.0.1:9000": true,
+		"http://api.cloudflare.com/client/v4": false, "http://127.0.0.1.exemplo.com": false, "api.cloudflare.com": false,
+	} {
+		if _, err := configuracao.Carregar(ambiente(map[string]string{"ATESTA_IA_URL": u})); (err == nil) != ok {
+			t.Errorf("%s: erro = %v", u, err)
+		}
+	}
+}

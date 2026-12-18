@@ -97,6 +97,89 @@
     if (e.persisted && document.querySelector("[data-desafio]")) { location.replace(location.pathname); }
   });
 
+  // Leitura de documento: a foto é reduzida aqui (celular gera arquivos de
+  // vários MB) e o que a IA leu só preenche o campo; quem confirma é a pessoa.
+  var MAX_LADO = 1800;
+  function reduzir(arquivo) {
+    if (arquivo.type === "application/pdf") { return Promise.resolve(arquivo); }
+    return createImageBitmap(arquivo).then(function (img) {
+      var escala = Math.min(1, MAX_LADO / Math.max(img.width, img.height));
+      var tela = document.createElement("canvas");
+      tela.width = Math.round(img.width * escala);
+      tela.height = Math.round(img.height * escala);
+      tela.getContext("2d").drawImage(img, 0, 0, tela.width, tela.height);
+      return new Promise(function (ok, erro) {
+        tela.toBlob(function (b) { if (b) { ok(b); } else { erro(new Error("imagem")); } }, "image/jpeg", 0.85);
+      });
+    });
+  }
+
+  function chaveNome(documento) { return "nome:" + documento.toUpperCase().replace(/[^0-9A-Z]/g, ""); }
+
+  document.querySelectorAll("[data-ler-documento]").forEach(function (bloco) {
+    var arquivo = bloco.querySelector("input[type=file]");
+    var aviso = bloco.querySelector("[role=status]");
+    var campo = document.getElementById("documento");
+    bloco.hidden = false;
+    // Com o arquivo ainda no campo, escolhê-lo de novo não dispara "change".
+    function liberarMesmoArquivo() { arquivo.value = ""; }
+    function avisar(texto, classe) { aviso.textContent = texto; aviso.className = classe; }
+
+    arquivo.addEventListener("change", function () {
+      if (!arquivo.files[0]) { avisar("", ""); return; }
+      var antes = campo.value, cancelar = new AbortController();
+      // Um documento por vez: o campo de arquivo trava até a leitura acabar, e o
+      // de digitar continua livre. Sem aria-busy: ele calaria o aviso em leitores de tela.
+      var focado = document.activeElement === arquivo;
+      arquivo.disabled = true;
+      avisar("Preparando o documento…", "lendo");
+      aviso.scrollIntoView({ block: "nearest" });
+      var prazos = [
+        setTimeout(function () { avisar("Ainda lendo. Pode levar até 30 segundos; se preferir, digite o número abaixo.", "lendo"); }, 8000),
+        setTimeout(function () { cancelar.abort(); }, 40000)
+      ];
+      reduzir(arquivo.files[0])
+        .catch(function () { throw new Error("Não foi possível abrir a imagem. Envie outra ou digite abaixo."); })
+        .then(function (corpo) {
+          var limite = Number(bloco.getAttribute("data-limite"));
+          if (corpo.size > limite) { throw new Error("O arquivo passa de " + Math.floor(limite / 1048576) + " MB. Envie uma foto ou digite abaixo."); }
+          avisar("A IA está lendo o documento…", "lendo");
+          return fetch(bloco.getAttribute("data-ler-documento"), { method: "POST", body: corpo, credentials: "same-origin", signal: cancelar.signal });
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.erro) { throw new Error(d.erro); }
+          var titular = d.nome ? " Titular: " + d.nome + "." : "";
+          if (!d.documento) { // ex.: RG antigo, sem CPF
+            avisar("Não encontramos um CPF ou CNPJ válido." + titular + " Digite o número abaixo.", "aviso");
+            liberarMesmoArquivo();
+            return;
+          }
+          if (campo.value !== antes) { avisar("Lemos " + d.documento + ", mas mantivemos o que você digitou." + titular, "aviso"); return; }
+          campo.value = d.documento;
+          // Só neste navegador, para preencher o formulário do tribunal.
+          if (d.nome) { sessionStorage.setItem(chaveNome(d.documento), d.nome); }
+          avisar("Confira com o documento antes de emitir: " + d.documento + "." + titular, "sucesso");
+        })
+        .catch(function (e) {
+          // Só os erros criados aqui têm texto para a pessoa; os do navegador, não.
+          avisar(e.constructor === Error ? e.message : "A leitura falhou. Digite o CPF ou CNPJ abaixo.", "aviso");
+          liberarMesmoArquivo();
+        })
+        .then(function () {
+          prazos.forEach(clearTimeout);
+          arquivo.disabled = false;
+          // Travar tira o foco do campo: devolve, se a pessoa não foi para outro lugar.
+          if (focado && document.activeElement === document.body) { arquivo.focus(); }
+        });
+    });
+  });
+
+  document.querySelectorAll("form[data-documento]").forEach(function (form) {
+    var nome = form.querySelector("[data-nome]");
+    if (nome.value === "") { nome.value = sessionStorage.getItem(chaveNome(form.getAttribute("data-documento"))) || ""; }
+  });
+
   // Pedido em andamento com um formulário na tela: troca só o andamento, para
   // não apagar o nome que o advogado está digitando.
   function atualizarAndamento() {

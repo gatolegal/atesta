@@ -10,12 +10,14 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/gatolegal/atesta/internal/aplicacao"
 	"github.com/gatolegal/atesta/internal/aplicacao/autenticacao"
 	"github.com/gatolegal/atesta/internal/aplicacao/emissao"
+	"github.com/gatolegal/atesta/internal/aplicacao/extracao"
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
 	"github.com/gatolegal/atesta/internal/aplicacao/testes"
 	"github.com/gatolegal/atesta/internal/dominio/advogado"
@@ -28,11 +30,32 @@ type ambiente struct {
 	caixa *memoria.Caixa
 	tst   *testes.ConectorFalso
 	emi   *emissao.Servico
+	ia    *testes.ExtratorFalso
+	log   *registro
+}
+
+// registro guarda o log; o servidor escreve em outras goroutines.
+type registro struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (r *registro) Write(p []byte) (int, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.b.Write(p)
+}
+
+func (r *registro) texto() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.b.String()
 }
 
 func novoAmbiente(t *testing.T, segredoOrigem string, extras ...aplicacao.Conector) *ambiente {
 	t.Helper()
-	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	reg := &registro{}
+	log := slog.New(slog.NewTextHandler(reg, nil))
 	banco := memoria.NovoBanco(time.Now)
 	caixa := &memoria.Caixa{}
 	tst := &testes.ConectorFalso{Cod: "tst", ComDesafio: true}
@@ -42,7 +65,7 @@ func novoAmbiente(t *testing.T, segredoOrigem string, extras ...aplicacao.Conect
 		Catalogo: cat, Pedidos: banco.Pedidos(), Advogados: banco, Armazenamento: banco.Arquivos(),
 		Fila: &memoria.Fila{}, Mensageiro: caixa, Limitador: banco, Agora: time.Now, NovoID: aplicacao.NovoID, Log: log, Tentativas: 1,
 	}
-	a := &ambiente{caixa: caixa, tst: tst, emi: emi}
+	a := &ambiente{caixa: caixa, tst: tst, emi: emi, log: reg, ia: &testes.ExtratorFalso{Dados: aplicacao.DadosExtraidos{Documento: "52998224725", Nome: "ANA SOUZA"}}}
 	for _, email := range []string{"ana@adv.br", "bia@adv.br"} { // cadastro fechado
 		adv, _ := advogado.Novo(aplicacao.NovoID(), email, []string{"tst"}, time.Now())
 		_ = banco.Criar(context.Background(), adv)
@@ -57,7 +80,8 @@ func novoAmbiente(t *testing.T, segredoOrigem string, extras ...aplicacao.Conect
 			Mensageiro: caixa, Agora: time.Now, URLBase: urlBase,
 		},
 		Emissao: emi, Perfil: &perfil.Servico{Advogados: banco, Catalogo: cat}, Catalogo: cat,
-		Log: log, URLBase: urlBase, SegredoOrigem: segredoOrigem,
+		Extracao: &extracao.Servico{Extrator: a.ia, Limitador: banco, Log: log},
+		Log:      log, URLBase: urlBase, SegredoOrigem: segredoOrigem,
 	}
 	h, err := s.Rotas()
 	if err != nil {

@@ -26,14 +26,14 @@
 {{end}}
 </div>
 {{range $i, $f := $.Formularios}}
-<form method="post" action="{{.URL}}" target="_blank" rel="noopener" class="formulario portal" autocomplete="off">
+<form method="post" action="{{.URL}}" target="_blank" rel="noopener" class="formulario portal" autocomplete="off" data-documento="{{$.Pedido.Consultado.Documento.Numero}}">
   <h2>{{.Nome}}</h2>
   <p class="apoio">Esta certidão é emitida por você, no site do tribunal. O CPF ou CNPJ já vai preenchido.</p>
   {{range .Campos}}<input type="hidden" name="{{.Nome}}" value="{{.Valor}}">
   {{end}}
   <label for="nome-{{$i}}">{{if $.Pedido.Consultado.Documento.EhPessoaFisica}}Nome completo{{else}}Razão social completa{{end}}</label>
-  <input id="nome-{{$i}}" name="{{.CampoNome}}" required maxlength="1000" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ajuda-{{$i}}">
-  <p class="apoio" id="ajuda-{{$i}}">Digite como está no cadastro, sem abreviar: um nome diferente pode esconder processos antigos. O nome vai direto ao tribunal; o Atesta não o recebe.</p>
+  <input id="nome-{{$i}}" data-nome name="{{.CampoNome}}" required maxlength="1000" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ajuda-{{$i}}">
+  <p class="apoio" id="ajuda-{{$i}}">Digite como está no cadastro, sem abreviar: um nome diferente pode esconder processos antigos. O nome vai direto ao tribunal; o Atesta não o guarda.</p>
   <button type="submit" class="primario">Emitir no site do {{.Orgao}}</button>
   <p class="apoio">Abre em outra aba. Lá, toque em <strong>Visualizar Certidão</strong> para baixar o PDF: ele fica no seu aparelho e não vai no e-mail.</p>
 </form>

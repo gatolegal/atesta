@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"io"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -21,6 +22,7 @@ import (
 	"github.com/gatolegal/atesta/internal/aplicacao"
 	"github.com/gatolegal/atesta/internal/aplicacao/autenticacao"
 	"github.com/gatolegal/atesta/internal/aplicacao/emissao"
+	"github.com/gatolegal/atesta/internal/aplicacao/extracao"
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
 	"github.com/gatolegal/atesta/internal/dominio/advogado"
 	"github.com/gatolegal/atesta/internal/dominio/documento"
@@ -40,6 +42,7 @@ type Servidor struct {
 	Autenticacao  *autenticacao.Servico
 	Emissao       *emissao.Servico
 	Perfil        *perfil.Servico
+	Extracao      *extracao.Servico // nil = envio de documento desligado
 	Catalogo      *aplicacao.Catalogo
 	Log           *slog.Logger
 	URLBase       string
@@ -77,6 +80,9 @@ func (s *Servidor) Rotas() (http.Handler, error) {
 
 	mux.Handle("GET /emitir", s.autenticado(s.formularioEmitir))
 	mux.Handle("POST /emitir", s.autenticado(s.emitir))
+	if s.Extracao != nil {
+		mux.Handle("POST /emitir/documento", s.autenticado(s.lerDocumento))
+	}
 	mux.Handle("GET /pedidos/{id}/desafios/{codigo}", s.autenticado(s.novoDesafio))
 	mux.Handle("GET /pedidos", s.autenticado(s.listarPedidos))
 	mux.Handle("GET /pedidos/{id}", s.autenticado(s.verPedido))
@@ -286,6 +292,7 @@ func (s *Servidor) dadosEmitir(adv advogado.Advogado, documentoDigitado, erro st
 	return dados{
 		"Titulo": "Emitir certidões", "Advogado": adv, "Conectores": s.Catalogo.Ativos(adv.ConectoresAtivos),
 		"Documento": documentoDigitado, "Erro": erro, "Novidades": s.Perfil.Novidades(adv),
+		"LeDocumento": s.Extracao != nil, "LimiteArquivo": extracao.LimiteArquivo,
 	}
 }
 
@@ -320,6 +327,47 @@ func (s *Servidor) emitir(w http.ResponseWriter, r *http.Request, adv advogado.A
 		// #nosec G710 -- caminho relativo fixo; o ID é gerado pelo servidor (crypto/rand), não vem do usuário.
 		http.Redirect(w, r, "/pedidos/"+p.ID, http.StatusSeeOther)
 	}
+}
+
+// lerDocumento recebe o arquivo no corpo e devolve o que a IA leu, para o
+// advogado conferir. Nada é gravado.
+func (s *Servidor) lerDocumento(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
+	status, resposta := http.StatusOK, map[string]string{}
+	conteudo, err := io.ReadAll(http.MaxBytesReader(w, r.Body, extracao.LimiteArquivo))
+	if grande := (*http.MaxBytesError)(nil); err != nil && !errors.As(err, &grande) {
+		http.Error(w, "envio interrompido", http.StatusBadRequest) // conexão caiu: não é falha nossa nem da IA
+		return
+	}
+	var d extracao.Dados
+	if err == nil {
+		d, err = s.Extracao.Ler(r.Context(), adv, conteudo)
+	}
+	if r.Context().Err() != nil {
+		return // a aba foi fechada: ninguém espera a resposta, e a IA não falhou
+	}
+	var grande *http.MaxBytesError
+	switch {
+	case err == nil:
+		resposta["documento"], resposta["nome"] = d.Documento, d.Nome
+	case errors.As(err, &grande):
+		status, resposta["erro"] = http.StatusRequestEntityTooLarge, fmt.Sprintf("O arquivo passa de %d MB. Envie uma foto ou digite abaixo.", extracao.LimiteArquivo>>20)
+	case errors.Is(err, extracao.ErrTipoInvalido):
+		status, resposta["erro"] = http.StatusUnsupportedMediaType, "Envie uma foto (JPEG ou PNG) ou um PDF."
+	case errors.Is(err, extracao.ErrNadaEncontrado):
+		status, resposta["erro"] = http.StatusUnprocessableEntity, "Não encontramos um CPF ou CNPJ legível. Envie uma foto mais nítida ou digite abaixo."
+	case errors.Is(err, extracao.ErrMuitasLeituras):
+		status, resposta["erro"] = http.StatusTooManyRequests, "Você atingiu o limite de leituras por enquanto. Digite o CPF ou CNPJ abaixo."
+	default:
+		status, resposta["erro"] = http.StatusBadGateway, "A leitura não está disponível agora. Digite o CPF ou CNPJ abaixo."
+		if errors.Is(err, aplicacao.ErrExtracaoIndisponivel) {
+			s.Log.WarnContext(r.Context(), "leitura de documento falhou", "evento", "extracao", "erro", err)
+		} else { // falha interna (ex.: banco): vai para o alarme de erros, não para o da IA
+			s.Log.ErrorContext(r.Context(), "erro interno", "caminho", r.URL.Path, "erro", err)
+		}
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(resposta)
 }
 
 // --- captchas do pedido, um por tela
@@ -550,6 +598,7 @@ func (s *Servidor) guia(w http.ResponseWriter, r *http.Request, adv advogado.Adv
 func (s *Servidor) dadosGuia(adv advogado.Advogado) dados {
 	d := s.dadosConectores(adv, false)
 	d["Titulo"] = "Guia"
+	d["LeDocumento"] = s.Extracao != nil
 	d["PrimeiroAcesso"] = len(s.Catalogo.Ativos(adv.ConectoresAtivos)) == 0
 	return d
 }
