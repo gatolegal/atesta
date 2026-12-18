@@ -70,28 +70,28 @@ sequenceDiagram
   autonumber
   actor A as Lawyer
   participant W as Web Lambda
-  participant T as TST portal
+  participant T as Portal with captcha
   participant Q as SQS queue
   participant R as Worker Lambda
   participant E as SES
-  A->>W: opens "Issue"
-  W->>T: asks for a captcha
-  W-->>A: shows the captcha (image and audio)
-  A->>W: CPF/CNPJ + captcha answer
-  W->>T: issues the CNDT (immediately)
-  alt wrong captcha
-    W-->>A: new captcha, keeping what was typed
-  else certificate issued
-    W->>Q: stores the request and publishes a message
-    W-->>A: "you will get it by email"
-    Q->>R: delivers the message
-    R->>R: runs the connectors without captcha, with retries
-    R->>E: one email with every PDF and the summary
+  A->>W: CPF/CNPJ
+  W->>W: stores the request
+  loop one captcha per portal
+    W->>T: asks for a captcha
+    W-->>A: shows the captcha (image and audio)
+    A->>W: answer, or "skip"
+    W->>T: issues the certificate (immediately)
+    Note over A,W: wrong captcha: only that one repeats
   end
+  W->>Q: publishes the request
+  W-->>A: "you will get it by email"
+  Q->>R: delivers the message
+  R->>R: runs the connectors without captcha, with retries
+  R->>E: one email with every PDF and the summary
 ```
 
 Portals with a captcha are called right away, because the captcha expires within seconds; everything
-else is asynchronous. After sending, the worker deletes the PDFs; a bucket rule deletes anything left after 3 days.
+else is asynchronous. A request waiting on a captcha can be resumed for 24 hours; then it expires and nothing is sent. After sending, the worker deletes the PDFs; a bucket rule deletes anything left after 3 days.
 Messages that fail 5 times go to the dead-letter queue, which raises an alarm.
 
 ## Public and private services

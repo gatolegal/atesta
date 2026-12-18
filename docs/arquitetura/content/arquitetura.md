@@ -70,27 +70,28 @@ sequenceDiagram
   autonumber
   actor A as Advogado
   participant W as Lambda web
-  participant T as Portal do TST
+  participant T as Portal com captcha
   participant Q as Fila SQS
   participant R as Lambda trabalhador
   participant E as SES
-  A->>W: abre "Emitir"
-  W->>T: pede um captcha
-  W-->>A: mostra o captcha (imagem e áudio)
-  A->>W: CPF/CNPJ + resposta do captcha
-  W->>T: emite a CNDT (na hora)
-  alt captcha errado
-    W-->>A: novo captcha, sem perder o que foi digitado
-  else certidão emitida
-    W->>Q: grava o pedido e publica uma mensagem
-    W-->>A: "você receberá no e-mail"
-    Q->>R: entrega a mensagem
-    R->>R: roda os conectores sem captcha, com novas tentativas
-    R->>E: um e-mail com todos os PDFs e o resumo
+  A->>W: CPF/CNPJ
+  W->>W: grava o pedido
+  loop um captcha por portal
+    W->>T: pede um captcha
+    W-->>A: mostra o captcha (imagem e áudio)
+    A->>W: resposta, ou "pular"
+    W->>T: emite a certidão (na hora)
+    Note over A,W: captcha errado: só ele se repete
   end
+  W->>Q: publica o pedido
+  W-->>A: "você receberá no e-mail"
+  Q->>R: entrega a mensagem
+  R->>R: roda os conectores sem captcha, com novas tentativas
+  R->>E: um e-mail com todos os PDFs e o resumo
 ```
 
 Portais com captcha são consultados na hora, porque o captcha expira em segundos; o resto é assíncrono.
+Um pedido parado em um captcha pode ser retomado por 24 horas; depois expira, sem envio.
 Depois do envio, o trabalhador apaga os PDFs; uma regra do bucket apaga em 3 dias o que sobrar.
 Mensagens que falham 5 vezes vão para a fila de erros, que dispara um alarme.
 

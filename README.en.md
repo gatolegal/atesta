@@ -49,10 +49,11 @@ flowchart LR
   T --> SES[SES] -->|1 email with attachments| A
 ```
 
-1. The lawyer types the CPF/CNPJ (alphanumeric CNPJ supported) and, when a portal requires it, the captcha.
-2. Captcha portals are queried immediately (the TST captcha expires in 60 s); a wrong captcha shows a
-   new one at once.
-3. The request goes to a queue; the worker queries the other portals in parallel, retrying when a
+1. The lawyer types the CPF/CNPJ (alphanumeric CNPJ supported).
+2. Captchas show up one at a time and each certificate is issued right away (the TST captcha expires in
+   60 s). A wrong captcha only repeats that portal, and any of them can be skipped. The request can be
+   resumed for 24 hours.
+3. After the last captcha, the request goes to a queue; the worker queries the other portals in parallel, retrying when a
    portal is unstable.
 4. A single email goes out with every certificate and a summary of what failed and why.
 
@@ -139,7 +140,7 @@ portals with hard captchas.
 
 Single-use magic links (only the hash is stored), `__Host-` HttpOnly/Secure/SameSite session cookie,
 CSRF protection via `Sec-Fetch-Site`/`Origin`, strict CSP, closed sign-up, rate limits on link requests
-and portal queries (60/hour per lawyer, with an alarm when hit), direct Lambda
+and portal queries (60/hour per lawyer on each portal, with an alarm when hit), direct Lambda
 access blocked, least-privilege IAM per function, encryption at rest and TLS only.
 To report a vulnerability, open a private advisory (Security → Report a vulnerability).
 

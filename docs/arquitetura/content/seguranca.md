@@ -22,7 +22,7 @@ O que está aqui é o que o código e a configuração da conta comprovam.
   abrir em *frame* e `Referrer-Policy: no-referrer`, para o link de acesso não vazar para outros sites.
 - **Entrada única:** a aplicação recusa quem chega sem o cabeçalho secreto que só o CloudFront envia;
   o endereço direto da função não serve páginas.
-- **Abuso dos portais:** limite de consultas por advogado por hora, com alarme quando é atingido.
+- **Abuso dos portais:** limite de consultas por hora, por advogado em cada portal, com alarme quando é atingido.
 
 ## Criptografia
 

@@ -22,7 +22,7 @@ What is here is what the code and the account configuration prove.
   `Referrer-Policy: no-referrer` so the sign-in link does not leak to other sites.
 - **Single entry point:** the app rejects requests without the secret header that only CloudFront
   sends; the function's direct address serves no pages.
-- **Portal abuse:** a per-lawyer hourly limit on portal calls, with an alarm when it is hit.
+- **Portal abuse:** an hourly limit on calls, per lawyer on each portal, with an alarm when it is hit.
 
 ## Encryption
 

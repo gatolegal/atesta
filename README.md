@@ -47,10 +47,10 @@ flowchart LR
   T --> SES[SES] -->|1 e-mail com anexos| A
 ```
 
-1. O advogado digita o CPF/CNPJ (com CNPJ alfanumérico) e, quando o portal exige, o captcha.
-2. Portais com captcha são consultados na hora (o captcha do TST vale 60 s); um captcha errado mostra
-   outro imediatamente.
-3. O pedido vai para a fila; o trabalhador consulta os demais portais em paralelo, com novas tentativas
+1. O advogado digita o CPF/CNPJ (com CNPJ alfanumérico).
+2. Os captchas aparecem um por vez, e a certidão é emitida na hora (o do TST vale 60 s). Um captcha
+   errado só refaz aquele portal, e qualquer um pode ser pulado. Dá para retomar o pedido em até 24 horas.
+3. Depois do último captcha, o pedido vai para a fila; o trabalhador consulta os demais portais em paralelo, com novas tentativas
    quando o portal está instável.
 4. Um único e-mail sai com todas as certidões e um resumo do que falhou e por quê.
 
@@ -162,7 +162,7 @@ para portais com captcha difícil.
 
 Link mágico de uso único (só o hash é guardado), sessão em cookie `__Host-` HttpOnly/Secure/SameSite,
 proteção CSRF por `Sec-Fetch-Site`/`Origin`, CSP restritiva, cadastro fechado, limitação de envio de
-links e de consultas aos portais (60/hora por advogado, com alarme quando atingido), acesso
+links e de consultas aos portais (60/hora por advogado em cada portal, com alarme quando atingido), acesso
 direto à Lambda bloqueado, IAM de menor privilégio por função, criptografia em repouso e só TLS.
 Vulnerabilidades: abra uma issue privada (Security → Report a vulnerability).
 

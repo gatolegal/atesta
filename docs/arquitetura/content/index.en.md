@@ -22,7 +22,7 @@ Court (TST). Sign-up is closed: the operator creates the accounts.
 
 1. Signs in with their email: gets a sign-in link valid for 15 minutes (no password).
 2. Turns on the connectors they want.
-3. Enters the CPF or CNPJ and, when the portal requires it, types the captcha shown on screen.
+3. Enters the CPF or CNPJ and, when the portal requires it, types the captchas, one per screen.
 4. Gets one email with every certificate and a summary of what failed and why.
 
 ## Pages
