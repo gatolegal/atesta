@@ -25,6 +25,7 @@ flowchart TB
   end
 
   subgraph ext["THIRD PARTIES"]
+    ia["Document-reading<br/>AI"]
     tst["Portals with captcha<br/>(TST and TRT2)"]
     fisico["TRT2 site<br/>(paper cases)"]
     outros["Other portals<br/>(next connectors)"]
@@ -37,6 +38,7 @@ flowchart TB
   web --> db
   web -->|issued PDF| s3
   web -->|captcha and immediate issue| tst
+  web -->|photo or PDF, optional| ia
   web -->|request| fila
   fila --> trab
   trab --> db
@@ -121,7 +123,7 @@ reachable from the internet at all (*network*), or reachable only with credentia
 | `/entrar` | Yes | Ask for a sign-in link (same answer for any email, rate limited per email and per IP) |
 | `/entrar/confirmar` | Yes | Link page; only clicking **Entrar** (POST) uses up the link |
 | `/estaticos/*`, `/saude` | Yes | CSS, JS, images; health check. The file version is part of the path: the current one is cached for a year, any other is served uncached |
-| `/emitir`, `/pedidos`, `/conectores`, `/conectores/novidades`, `/guia` | No | The lawyer's work; each lawyer sees only their own requests |
+| `/emitir`, `/emitir/documento`, `/pedidos`, `/conectores`, `/conectores/novidades`, `/guia` | No | The lawyer's work; each lawyer sees only their own requests |
 
 ## External dependencies
 
@@ -129,7 +131,8 @@ reachable from the internet at all (*network*), or reachable only with credentia
 |---|---|---|
 | CNDT portal (TST) | Web Lambda | Public API without sign-in; needs a captcha solved by the lawyer |
 | TRT2 certificate portal (PJe) | Web Lambda | Public API without sign-in; needs a captcha solved by the lawyer. Returns a web page, and Atesta generates the PDF |
-| TRT2 site (paper cases) | The lawyer's browser | Refuses programs: Atesta only builds the form with the document number. The name and the PDF never go through our servers, and the e-mail only carries the link |
+| TRT2 site (paper cases) | The lawyer's browser | Refuses programs: Atesta only builds the form with the document number. The PDF never goes through our servers, the name goes straight from the browser and the email only carries the link |
+| Document-reading AI (Cloudflare Workers AI) | Web Lambda | Optional. Receives the file sent by the lawyer and returns the CPF/CNPJ and name for them to check. Free plan, which refuses once the quota is used up. May process outside Brazil |
 | Lawyer's mailbox | SES | Delivers the sign-in link and the certificates |
 | Domain DNS provider | Operator (by hand) | Records for the domain, the certificate and email |
 | GitHub Actions | Operator | CI, deploy with approval and publishing this site |

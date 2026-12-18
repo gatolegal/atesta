@@ -40,7 +40,19 @@ PDF with the full text and the verification code. It does not cover paper cases 
 TRT2's paper-case system does not serve programs. So the request page opens the court's site with the data
 filled in, and the official PDF downloads to the lawyer's device. It is not in the e-mail, which only carries
 the link to issue it; the other certificates do not wait for this step. The name goes straight from the
-browser to the court: Atesta never receives it.
+browser to the court, and Atesta does not store it.
+
+## Reading documents with AI
+
+Optional: fills in the CPF/CNPJ and the name from an ID card, driver's licence, CNPJ card or articles of
+association. Typing is always available, and the screen does not offer the upload when the AI is not configured.
+
+- **Zero cost:** Cloudflare Workers AI on the free plan (10,000 neurons a day). Once used up, the API refuses
+  instead of charging, and the lawyer types.
+- **Privacy:** the file only goes through memory. Cloudflare states it neither keeps nor trains on the content,
+  but may process it outside Brazil; the screen says so before the upload.
+- **The AI only suggests:** the number must have valid check digits, and the lawyer confirms it.
+- **Limits:** a PDF must hold the data as text or as JPEG images, like the digital driver's licence (otherwise, send a photo); 4 MB per file; 20 readings per hour and 50 per day per account.
 
 Connectors are built **one at a time**, always choosing the path with the least user interaction.
 

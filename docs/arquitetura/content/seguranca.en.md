@@ -45,14 +45,15 @@ What is here is what the code and the account configuration prove.
 | Sign-in link (*hash*) | DynamoDB | 15 minutes (expires on its own) |
 | Session (*hash*) | DynamoDB | 30 days (expires on its own) |
 | CPF/CNPJ checked and request status | DynamoDB | 30 days (expires on its own) |
-| Name of the person checked (TRT2 paper cases) | Not received: it goes from the browser straight to the court | — |
+| Document sent for reading (ID, licence, articles) | Function memory and Cloudflare's AI, which states it neither keeps nor trains on it | Only while reading |
+| Name of the person checked | The lawyer's browser tab; goes from there straight to the court (TRT2 paper cases) | Until the tab closes |
 | Certificate PDFs | S3 | Deleted right after sending; a bucket rule deletes anything left after 3 days |
 | Request queue | SQS | At most 1 day |
 | Technical logs | CloudWatch | 30 days; the logged events do not include CPF/CNPJ or email |
 
-- Everything stays in the São Paulo region; the database has point-in-time recovery (PITR) on.
-- Nothing is sent to AI services today. Extracting data from documents is a future phase and will only
-  use services that do not train on the data sent.
+- What we store stays in the São Paulo region; the database has point-in-time recovery (PITR) on.
+- **International transfer:** only the optional AI document reading may be processed outside Brazil. The screen
+  says so before the upload, and typing the CPF or CNPJ avoids the transfer.
 
 ## Continuous delivery
 
@@ -65,4 +66,4 @@ What is here is what the code and the account configuration prove.
 ## Monitoring
 
 CloudWatch alarms email the operator when the app logs errors, messages reach the dead-letter queue,
-portals keep failing or the portal call limit is being hit.
+portals keep failing, the portal call limit is being hit, document readings fail or the AI token is about to expire.

@@ -38,7 +38,23 @@ texto integral e o código de verificação. Ela não inclui processos físicos 
 O sistema de processos físicos do TRT2 não atende programas. Por isso, a tela do pedido abre o site do
 tribunal com os dados preenchidos, e o PDF oficial baixa no aparelho do advogado. Ele não vai no e-mail, que
 só traz o link para emitir; as outras certidões não esperam por essa etapa. O nome digitado vai direto do
-navegador ao tribunal: o Atesta não o recebe.
+navegador ao tribunal e o Atesta não o guarda.
+
+## Leitura de documento com IA
+
+Opcional: preenche o CPF/CNPJ e o nome a partir de RG, CNH, cartão CNPJ ou contrato social. Digitar continua
+sempre disponível, e a tela nem oferece o envio se a IA não estiver configurada.
+
+- **Custo zero:** Cloudflare Workers AI no plano gratuito (10 mil neurons por dia). Acabou a cota, a API recusa
+  em vez de cobrar, e o advogado digita.
+- **Privacidade:** o arquivo só passa pela memória. A Cloudflare declara não guardar nem treinar com o conteúdo,
+  mas pode processá-lo fora do Brasil; a tela avisa antes do envio.
+- **A IA só sugere:** o número precisa ter dígitos válidos, e quem confirma é o advogado.
+- **Limites:** o PDF precisa ter os dados em texto ou em imagens JPEG, como a CNH digital (se não ler, envie uma foto); 4 MB por arquivo; 20 leituras por hora e 50 por dia por conta.
+
+Para ligar, crie na Cloudflare um token só com permissão de Workers AI e validade de 90 dias. Em dev, defina
+`ATESTA_IA_CONTA` e `ATESTA_IA_TOKEN`; em produção, rode `make trocar-token-ia` (também serve para renovar).
+Alarmes por e-mail avisam 7 dias antes do vencimento e quando as leituras falham. `make testar-ia` mede a qualidade na API real, com documentos fictícios.
 
 Os conectores são desenvolvidos **um por vez**, sempre pelo caminho que exige menos interação.
 
@@ -57,7 +73,7 @@ flowchart LR
   T --> SES[SES] -->|1 e-mail com anexos| A
 ```
 
-1. O advogado digita o CPF/CNPJ (com CNPJ alfanumérico).
+1. O advogado digita o CPF/CNPJ (com CNPJ alfanumérico) ou envia uma foto ou PDF do documento, que a IA lê; ele confere o número antes de emitir.
 2. Os captchas aparecem um por vez, e a certidão é emitida na hora (a imagem vale 60 s). Um captcha
    errado só refaz aquele portal, e qualquer um pode ser pulado. Dá para retomar o pedido em até 24 horas.
 3. Depois do último captcha, o pedido vai para a fila; o trabalhador consulta os demais portais em paralelo, com novas tentativas
@@ -85,7 +101,7 @@ internal/conectores/tst      conector da CNDT
 internal/conectores/trt2     conector das ações trabalhistas do TRT2 (PJe)
 internal/conectores/trt2fisico  processos físicos do TRT2, emitidos pelo advogado no site do tribunal
 internal/conectores/pdf      PDF de texto, para portais que devolvem a certidão como página
-internal/infra               AWS, memória, e-mail MIME, adaptador Lambda
+internal/infra               AWS, IA (Cloudflare), memória, e-mail MIME, adaptador Lambda
 internal/web                 páginas, CSS e JS sem framework
 infra/bootstrap, infra/prod  Terraform
 ```
@@ -124,6 +140,10 @@ make verificar          # tudo que roda antes de cada push
 | `ATESTA_TST_URL` | portal oficial | Base do portal da CNDT |
 | `ATESTA_TRT2_URL` | portal oficial | Base do portal de certidões do TRT2 |
 | `ATESTA_TRT2_FISICO_URL` | portal oficial | Base do site de processos físicos do TRT2 |
+| `ATESTA_IA_CONTA`, `ATESTA_IA_TOKEN` | — | Conta e token da Cloudflare; sem eles, a leitura de documento fica desligada |
+| `ATESTA_IA_TOKEN_VENCE` | — | Validade do token (AAAA-MM-DD); gravada pelo `make trocar-token-ia` |
+| `ATESTA_IA_MODELO` | `@cf/google/gemma-4-26b-a4b-it` | Modelo com visão |
+| `ATESTA_IA_URL` | API da Cloudflare | Base da API de IA |
 | `ATESTA_NIVEL_LOG` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` |
 | `ATESTA_ADVOGADOS_DEV` | — | Só em dev: e-mails (separados por vírgula) cadastrados ao subir |
 

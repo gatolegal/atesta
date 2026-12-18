@@ -45,14 +45,15 @@ O que está aqui é o que o código e a configuração da conta comprovam.
 | Link de acesso (*hash*) | DynamoDB | 15 minutos (expira sozinho) |
 | Sessão (*hash*) | DynamoDB | 30 dias (expira sozinha) |
 | CPF/CNPJ consultado e situação do pedido | DynamoDB | 30 dias (expira sozinho) |
-| Nome do consultado (processos físicos do TRT2) | Não recebemos: vai do navegador direto ao tribunal | — |
+| Documento enviado para leitura (RG, CNH, contrato) | Memória da função e IA da Cloudflare, que declara não guardar nem treinar com ele | Só durante a leitura |
+| Nome do consultado | Aba do navegador do advogado; vai dali direto ao tribunal (processos físicos do TRT2) | Até fechar a aba |
 | PDF das certidões | S3 | Apagado logo depois do envio; uma regra do bucket apaga o que sobrar em 3 dias |
 | Fila de pedidos | SQS | No máximo 1 dia |
 | Logs técnicos | CloudWatch | 30 dias; os eventos registrados não incluem CPF/CNPJ nem e-mail |
 
-- Tudo fica na região de São Paulo; o banco tem recuperação para um ponto no tempo (PITR) ligada.
-- Nada é enviado a serviços de IA hoje. A extração de dados de documentos é uma fase futura e só usará
-  serviços que não treinam com os dados enviados.
+- O que guardamos fica na região de São Paulo; o banco tem recuperação para um ponto no tempo (PITR) ligada.
+- **Transferência internacional:** só a leitura de documento com IA, que é opcional, pode ser processada fora do
+  Brasil. A tela avisa antes do envio, e digitar o CPF ou CNPJ evita a transferência.
 
 ## Entrega contínua
 
@@ -66,4 +67,5 @@ O que está aqui é o que o código e a configuração da conta comprovam.
 ## Monitoramento
 
 Alarmes no CloudWatch avisam o operador por e-mail quando há erros na aplicação, mensagens na fila de
-erros, portais falhando ou o limite de consultas sendo atingido.
+erros, portais falhando, o limite de consultas sendo atingido, leituras de documento falhando ou o token da IA
+perto do vencimento.

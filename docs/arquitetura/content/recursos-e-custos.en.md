@@ -28,11 +28,12 @@ the website.
 | DynamoDB on-demand + PITR | Accounts, sessions, requests | < US$ 0.01 | ~ US$ 0.03 |
 | S3 (PDFs) | Certificates until sent | < US$ 0.01 | < US$ 0.01 |
 | SES | Emails with attachments | ~ US$ 0.02 | ~ US$ 0.17 |
-| CloudWatch (logs, 4 alarms, log metrics) | Observability | US$ 0.00 | US$ 0.00 |
+| CloudWatch (logs, 6 alarms, log metrics) | Observability | US$ 0.00 | US$ 0.00 |
 | SNS | Email alerts to the operator | US$ 0.00 | US$ 0.00 |
 | SSM Parameter Store (standard) | URL and origin secret | US$ 0.00 | US$ 0.00 |
 | S3 (Terraform state) | Deploy | < US$ 0.01 | < US$ 0.01 |
 | IAM, GitHub OIDC | Permissions and keyless deploy | US$ 0.00 | US$ 0.00 |
+| Document-reading AI (Cloudflare Workers AI) | Optional: reads CPF/CNPJ and name | US$ 0.00 | US$ 0.00 |
 | GitHub Actions and Pages | CI, deploy, this site | US$ 0.00 | US$ 0.00 |
 | **Estimated total** | | **~ US$ 0.03** | **~ US$ 0.22** |
 
@@ -48,6 +49,7 @@ the website.
 - **SQS, SNS, CloudWatch, CloudFront:** within the free tiers (1 million SQS messages; 1,000 SNS emails;
   5 GB of logs and 10 alarms; 1 TB and 10 million requests on CloudFront).
 - **ACM, standard SSM, IAM, AWS-managed keys:** no charge.
+- **AI:** Cloudflare's free plan, 10,000 neurons a day. Once used up, the API refuses instead of charging.
 
 ## Not included
 
@@ -56,7 +58,5 @@ the website.
 - **Paid options, not in use today:**
     - AWS WAF in front of CloudFront: about US$ 5/month per web ACL + US$ 1 per rule + US$ 0.60 per
       million requests. Rate limiting lives in the application today.
-    - AI data extraction from documents (future phase): a free service that does not train on the data,
-      or a low-cost paid model per document.
     - Certificate aggregators, for portals with hard captchas: they charge per lookup.
 - **Taxes** and exchange-rate changes.

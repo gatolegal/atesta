@@ -28,11 +28,12 @@ Premissas por pedido: 1,5 e-mail (o das certidões e, em média, meio link de ac
 | DynamoDB sob demanda + PITR | Contas, sessões, pedidos | < US$ 0,01 | ~ US$ 0,03 |
 | S3 (PDFs) | Certidões até o envio | < US$ 0,01 | < US$ 0,01 |
 | SES | E-mails com anexos | ~ US$ 0,02 | ~ US$ 0,17 |
-| CloudWatch (logs, 4 alarmes, métricas por log) | Observabilidade | US$ 0,00 | US$ 0,00 |
+| CloudWatch (logs, 6 alarmes, métricas por log) | Observabilidade | US$ 0,00 | US$ 0,00 |
 | SNS | Alertas por e-mail ao operador | US$ 0,00 | US$ 0,00 |
 | SSM Parameter Store (padrão) | URL e segredo de origem | US$ 0,00 | US$ 0,00 |
 | S3 (estado do Terraform) | Deploy | < US$ 0,01 | < US$ 0,01 |
 | IAM, OIDC do GitHub | Permissões e deploy sem chaves | US$ 0,00 | US$ 0,00 |
+| IA de leitura de documentos (Cloudflare Workers AI) | Opcional: lê CPF/CNPJ e nome | US$ 0,00 | US$ 0,00 |
 | GitHub Actions e Pages | CI, deploy, este site | US$ 0,00 | US$ 0,00 |
 | **Total estimado** | | **~ US$ 0,03** | **~ US$ 0,22** |
 
@@ -49,6 +50,7 @@ Premissas por pedido: 1,5 e-mail (o das certidões e, em média, meio link de ac
 - **SQS, SNS, CloudWatch, CloudFront:** dentro das cotas gratuitas (1 milhão de mensagens SQS; 1.000
   e-mails SNS; 5 GB de logs e 10 alarmes; 1 TB e 10 milhões de requisições no CloudFront).
 - **ACM, SSM padrão, IAM, chaves gerenciadas pela AWS:** sem cobrança.
+- **IA:** plano gratuito da Cloudflare, 10 mil neurons por dia. Ao acabar, a API recusa em vez de cobrar.
 
 ## Não incluído
 
@@ -57,7 +59,5 @@ Premissas por pedido: 1,5 e-mail (o das certidões e, em média, meio link de ac
 - **Opcionais pagos, fora do ar hoje:**
     - AWS WAF na frente do CloudFront: cerca de US$ 5/mês por web ACL + US$ 1 por regra + US$ 0,60 por
       milhão de requisições. Hoje o limite de uso está na aplicação.
-    - Extração de dados de documentos com IA (fase futura): serviço gratuito sem treino com os dados ou
-      modelo pago de baixo custo por documento.
     - Agregadores de certidões, para portais com captcha difícil: cobram por consulta.
 - **Impostos** e variações de câmbio.

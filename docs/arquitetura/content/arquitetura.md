@@ -25,6 +25,7 @@ flowchart TB
   end
 
   subgraph ext["TERCEIROS"]
+    ia["IA de leitura<br/>de documentos"]
     tst["Portais com captcha<br/>(TST e TRT2)"]
     outros["Outros portais<br/>(próximos conectores)"]
     fisico["Site do TRT2<br/>(processos físicos)"]
@@ -37,6 +38,7 @@ flowchart TB
   web --> db
   web -->|PDF emitido| s3
   web -->|captcha e emissão na hora| tst
+  web -->|foto ou PDF, opcional| ia
   web -->|pedido| fila
   fila --> trab
   trab --> db
@@ -122,7 +124,7 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 | `/entrar` | Sim | Pedir o link de acesso (mesma resposta para qualquer e-mail, com limite por e-mail e por IP) |
 | `/entrar/confirmar` | Sim | Página do link; só o clique em **Entrar** (POST) consome o link |
 | `/estaticos/*`, `/saude` | Sim | CSS, JS, imagens; verificação de saúde. A versão dos arquivos vai no caminho: a atual fica em cache por um ano, e outra versão é servida sem cache |
-| `/emitir`, `/pedidos`, `/conectores`, `/conectores/novidades`, `/guia` | Não | Uso do advogado; cada um só vê os próprios pedidos |
+| `/emitir`, `/emitir/documento`, `/pedidos`, `/conectores`, `/conectores/novidades`, `/guia` | Não | Uso do advogado; cada um só vê os próprios pedidos |
 
 ## Dependências externas
 
@@ -130,7 +132,8 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 |---|---|---|
 | Portal da CNDT (TST) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado |
 | Portal de certidões do TRT2 (PJe) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado. Devolve uma página, e o Atesta gera o PDF |
-| Site do TRT2 (processos físicos) | Navegador do advogado | Recusa programas: o Atesta só monta o formulário com o documento. O nome e o PDF não passam pelos nossos servidores, e o e-mail traz só o link |
+| Site do TRT2 (processos físicos) | Navegador do advogado | Recusa programas: o Atesta só monta o formulário com o documento. O PDF não passa pelos nossos servidores, o nome vai direto do navegador e o e-mail traz só o link |
+| IA de leitura de documentos (Cloudflare Workers AI) | Lambda web | Opcional. Recebe o arquivo enviado pelo advogado e devolve CPF/CNPJ e nome para ele conferir. Plano gratuito, que recusa ao acabar a cota. Pode processar fora do Brasil |
 | Caixa de e-mail do advogado | SES | Entrega do link de acesso e das certidões |
 | Provedor de DNS do domínio | Operador (à mão) | Registros do domínio, do certificado e do e-mail |
 | GitHub Actions | Operador | CI, deploy com aprovação e publicação deste site |
