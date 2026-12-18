@@ -20,6 +20,7 @@ var (
 	ErrDesafioInvalido    = errors.New("resposta do captcha incorreta ou expirada")
 	ErrPortalIndisponivel = errors.New("portal indisponível no momento")
 	ErrDadosRecusados     = errors.New("portal recusou os dados do consultado")
+	ErrSoNoPortal         = errors.New("certidão emitida só no site do tribunal")
 )
 
 // Erros de persistência.
@@ -34,6 +35,9 @@ type TipoDesafio int
 const (
 	SemDesafio TipoDesafio = iota
 	DesafioCaptcha
+	// EmissaoNoPortal: o portal não atende programas; o advogado emite no site,
+	// com os dados já preenchidos, e o PDF fica com ele.
+	EmissaoNoPortal
 )
 
 // Desafio é um captcha obtido do portal, exibido ao advogado.
@@ -63,12 +67,32 @@ type Conector interface {
 	Emitir(ctx context.Context, c consultado.Consultado, r RespostaDesafio) (certidao.Certidao, error)
 }
 
-// ConectorComDesafio é implementado pelos conectores com Desafio() != SemDesafio.
+// ConectorComDesafio é implementado pelos conectores com Desafio() == DesafioCaptcha.
 type ConectorComDesafio interface {
 	Conector
 	// NovoDesafio recebe o consultado porque há portal que amarra o captcha à pesquisa.
 	NovoDesafio(ctx context.Context, c consultado.Consultado) (Desafio, error)
 }
+
+// ConectorNoPortal é implementado pelos conectores com Desafio() == EmissaoNoPortal.
+// O servidor nunca chama Emitir: o navegador do advogado envia o formulário.
+type ConectorNoPortal interface {
+	Conector
+	// Endereco é a origem do portal (https://host), liberada na CSP.
+	Endereco() string
+	Formulario(c consultado.Consultado) FormularioPortal
+}
+
+// FormularioPortal descreve o POST que abre a emissão no site do tribunal.
+type FormularioPortal struct {
+	URL       string
+	Orgao     string // sigla para o botão, ex.: "TRT2"
+	Campos    []CampoPortal
+	CampoNome string // o advogado digita o nome, que não passa pelo Atesta
+}
+
+// CampoPortal é um campo já preenchido do formulário.
+type CampoPortal struct{ Nome, Valor string }
 
 // ConectorSeletivo é opcional: recusa, antes do captcha, o consultado que o
 // portal não atende. O erro deve envolver ErrDadosRecusados.

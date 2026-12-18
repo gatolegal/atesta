@@ -107,3 +107,29 @@ func TestPulada_EncerraSemFalha(t *testing.T) {
 		t.Errorf("emitir depois de pular: erro = %v; esperado ErrEmissaoEncerrada", err)
 	}
 }
+
+// Risco: a certidão que o advogado emite no site do tribunal segurar o e-mail
+// das outras, ou apagar o resultado de uma já emitida.
+func TestEncaminharAoPortal_NaoSeguraOPedido(t *testing.T) {
+	p := novoPedido(t, "a", "b")
+	if err := p.EncaminharAoPortal("a"); err != nil {
+		t.Fatal(err)
+	}
+	if p.SoNoPortal() {
+		t.Error("ainda há emissão do Atesta no pedido")
+	}
+	if err := p.RegistrarEmissao("b", "k"); err != nil {
+		t.Fatal(err)
+	}
+	if !p.Concluido() {
+		t.Error("pedido deveria estar concluído: a outra certidão não depende do Atesta")
+	}
+	if err := p.EncaminharAoPortal("b"); !errors.Is(err, pedido.ErrEmissaoEncerrada) {
+		t.Errorf("encaminhar certidão já emitida: erro = %v; esperado ErrEmissaoEncerrada", err)
+	}
+	so := novoPedido(t, "a")
+	_ = so.EncaminharAoPortal("a")
+	if !so.SoNoPortal() {
+		t.Error("pedido só com emissão no portal não foi reconhecido")
+	}
+}

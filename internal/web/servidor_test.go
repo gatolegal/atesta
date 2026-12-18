@@ -30,13 +30,14 @@ type ambiente struct {
 	emi   *emissao.Servico
 }
 
-func novoAmbiente(t *testing.T, segredoOrigem string) *ambiente {
+func novoAmbiente(t *testing.T, segredoOrigem string, extras ...aplicacao.Conector) *ambiente {
 	t.Helper()
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	banco := memoria.NovoBanco(time.Now)
 	caixa := &memoria.Caixa{}
 	tst := &testes.ConectorFalso{Cod: "tst", ComDesafio: true}
-	cat := aplicacao.NovoCatalogo(tst, &testes.ConectorFalso{Cod: "novo"})
+	cat := aplicacao.NovoCatalogo(append(extras, tst, &testes.ConectorFalso{Cod: "novo"})...)
+
 	emi := &emissao.Servico{
 		Catalogo: cat, Pedidos: banco.Pedidos(), Advogados: banco, Armazenamento: banco.Arquivos(),
 		Fila: &memoria.Fila{}, Mensageiro: caixa, Limitador: banco, Agora: time.Now, NovoID: aplicacao.NovoID, Log: log, Tentativas: 1,

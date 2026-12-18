@@ -23,6 +23,7 @@ type Config struct {
 	SegredoOrigem   string // cabeçalho secreto do CloudFront (só aws)
 	TSTURL          string
 	TRT2URL         string
+	TRT2FisicoURL   string
 	NivelLog        slog.Level
 	AdvogadosDev    []string // só memoria: e-mails cadastrados ao subir (cadastro é fechado)
 }
@@ -48,6 +49,7 @@ func Carregar(getenv func(string) string) (Config, error) {
 		SegredoOrigem:   ler("SEGREDO_ORIGEM", ""),
 		TSTURL:          ler("TST_URL", "https://cndt-certidao.tst.jus.br"),
 		TRT2URL:         ler("TRT2_URL", "https://pje.trt2.jus.br"),
+		TRT2FisicoURL:   ler("TRT2_FISICO_URL", "https://aplicacoes10.trt2.jus.br"),
 	}
 	for _, e := range strings.Split(ler("ADVOGADOS_DEV", ""), ",") {
 		if e = strings.TrimSpace(e); e != "" {

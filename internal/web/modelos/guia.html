@@ -1,7 +1,7 @@
 {{define "conteudo"}}
 <h1>{{if .PrimeiroAcesso}}Bem-vindo ao Atesta{{else}}Guia do Atesta{{end}}</h1>
 <p class="apoio">Você informa o CPF ou CNPJ uma vez e recebe por e-mail as certidões de todos os portais escolhidos.
-Cada portal é um <strong>conector</strong>. Comece pelo primeiro em quatro passos:</p>
+Cada portal é um <strong>conector</strong>. Comece pelo primeiro em cinco passos:</p>
 
 <ol class="passos">
   <li>
@@ -10,15 +10,19 @@ Cada portal é um <strong>conector</strong>. Comece pelo primeiro em quatro pass
   </li>
   <li>
     <strong>Informe o consultado</strong>
-    <span>Na tela <em>Emitir</em>, digite o CPF ou o CNPJ (o CNPJ com letras também vale). Mais nada é pedido.</span>
+    <span>Na tela <em>Emitir</em>, digite o CPF ou o CNPJ (o CNPJ com letras também vale). Mais nada é pedido, a não ser o nome nos portais com o selo <em>no site do tribunal</em>.</span>
   </li>
   <li>
     <strong>Digite os caracteres da imagem</strong>
     <span>Alguns portais exigem essa verificação. Ela aparece uma de cada vez e vale cerca de 60 segundos; ao digitar o último caractere, a tela segue sozinha. Use <em>Ouvir</em> para a versão em áudio, <em>Trocar imagem</em> se não conseguir ler ou <em>Pular</em> para deixar a certidão de fora.</span>
   </li>
   <li>
+    <strong>Emita no site do tribunal, quando houver</strong>
+    <span>Alguns tribunais só atendem o próprio advogado. Na tela do pedido, informe o nome completo e toque em <em>Emitir no site</em>: o tribunal abre em outra aba e o PDF baixa no seu aparelho.</span>
+  </li>
+  <li>
     <strong>Receba no e-mail</strong>
-    <span>As certidões chegam em <strong>{{.Advogado.Email}}</strong>, todas em um único e-mail. Depois da última verificação, pode fechar a tela; o status fica em <em>Pedidos</em>.</span>
+    <span>As certidões emitidas pelo Atesta chegam em <strong>{{.Advogado.Email}}</strong>, todas em um único e-mail. Depois da última verificação, pode fechar a tela; o status fica em <em>Pedidos</em>.</span>
   </li>
 </ol>
 
@@ -29,7 +33,7 @@ Cada portal é um <strong>conector</strong>. Comece pelo primeiro em quatro pass
   {{range .Conectores}}
   <label class="opcao">
     <input type="checkbox" name="conector" value="{{.Codigo}}" {{if .Ativo}}checked{{end}}>
-    <span>{{.Nome}}{{if .Captcha}} <small class="selo">pede captcha</small>{{end}}{{if .Observacao}}<small class="observacao">{{.Observacao}}</small>{{end}}</span>
+    <span>{{.Nome}}{{if .Captcha}} <small class="selo">pede captcha</small>{{end}}{{if .NoPortal}} <small class="selo">no site do tribunal</small>{{end}}{{if .Observacao}}<small class="observacao">{{.Observacao}}</small>{{end}}</span>
   </label>
   {{end}}
   <button type="submit" class="primario">Ativar e emitir a primeira certidão</button>

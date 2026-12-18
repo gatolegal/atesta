@@ -187,7 +187,7 @@ func recusado(c aplicacao.Conector, p *pedido.Pedido) bool {
 
 func (s *Servico) comDesafio(codigo string) (aplicacao.ConectorComDesafio, bool) {
 	c, ok := s.Catalogo.Buscar(codigo)
-	if !ok || c.Desafio() == aplicacao.SemDesafio {
+	if !ok || c.Desafio() != aplicacao.DesafioCaptcha {
 		return nil, false
 	}
 	cd, ok := c.(aplicacao.ConectorComDesafio)

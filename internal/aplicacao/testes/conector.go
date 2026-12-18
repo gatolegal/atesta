@@ -62,6 +62,18 @@ func (c *ConectorFalso) Emitir(_ context.Context, _ consultado.Consultado, r apl
 	return certidao.Certidao{Conector: c.Cod, NomeArquivo: c.Cod + ".pdf", Conteudo: conteudo, EmitidaEm: time.Now()}, nil
 }
 
+// ConectorNoPortal é um portal em que o próprio advogado emite.
+type ConectorNoPortal struct{ ConectorFalso }
+
+func (c *ConectorNoPortal) Desafio() aplicacao.TipoDesafio { return aplicacao.EmissaoNoPortal }
+func (c *ConectorNoPortal) Endereco() string               { return "https://tribunal.exemplo" }
+func (c *ConectorNoPortal) Formulario(cons consultado.Consultado) aplicacao.FormularioPortal {
+	return aplicacao.FormularioPortal{
+		URL: "https://tribunal.exemplo/emitir", Orgao: "Tribunal", CampoNome: "nome",
+		Campos: []aplicacao.CampoPortal{{Nome: "doc", Valor: cons.Documento.Formatado()}},
+	}
+}
+
 // Chamadas informa quantas vezes Emitir foi chamado.
 func (c *ConectorFalso) Chamadas() int {
 	c.mu.Lock()

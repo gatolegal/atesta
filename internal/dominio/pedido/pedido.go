@@ -25,7 +25,8 @@ const (
 	Pendente Situacao = "pendente"
 	Emitida  Situacao = "emitida"
 	Falhou   Situacao = "falhou"
-	Pulada   Situacao = "pulada" // o advogado preferiu não responder o captcha
+	Pulada   Situacao = "pulada"    // o advogado preferiu não responder o captcha
+	NoPortal Situacao = "no-portal" // o próprio advogado emite no site do tribunal
 )
 
 // Emissao é o resultado de um conector dentro do pedido.
@@ -91,6 +92,22 @@ func (p *Pedido) RegistrarPulada(conector string) error {
 	}
 	e.Situacao = Pulada
 	return nil
+}
+
+// EncaminharAoPortal encerra, para o Atesta, a emissão que o próprio advogado
+// faz no site do tribunal. Não sabemos se ele a concluiu.
+func (p *Pedido) EncaminharAoPortal(conector string) error {
+	e, err := p.pendente(conector)
+	if err != nil {
+		return err
+	}
+	e.Situacao = NoPortal
+	return nil
+}
+
+// SoNoPortal indica que nenhuma certidão do pedido é emitida pelo Atesta.
+func (p *Pedido) SoNoPortal() bool {
+	return !slices.ContainsFunc(p.Emissoes, func(e Emissao) bool { return e.Situacao != NoPortal })
 }
 
 // Pendentes lista os conectores que ainda não responderam.

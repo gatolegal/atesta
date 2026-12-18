@@ -6,16 +6,19 @@ import (
 	"net"
 	"net/http"
 	"runtime/debug"
+	"strings"
 	"time"
 )
 
 // cabecalhosSeguranca aplica os cabeçalhos recomendados pela OWASP. O
-// Referrer-Policy no-referrer impede que o token do link mágico vaze.
-func cabecalhosSeguranca(https bool, proximo http.Handler) http.Handler {
+// Referrer-Policy no-referrer impede que o token do link mágico vaze. tribunais são as únicas
+// outras origens que recebem formulários (aplicacao.ConectorNoPortal).
+func cabecalhosSeguranca(https bool, tribunais []string, proximo http.Handler) http.Handler {
+	destinos := strings.Join(append([]string{"'self'"}, tribunais...), " ")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "+
-			"media-src data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+			"media-src data:; connect-src 'self'; manifest-src 'self'; form-action "+destinos+"; frame-ancestors 'none'; base-uri 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("X-Frame-Options", "DENY")

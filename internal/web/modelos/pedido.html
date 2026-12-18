@@ -1,6 +1,7 @@
 {{define "conteudo"}}
 {{with .Pedido}}
-<h1>{{if .EnviadoEm}}Certidões enviadas{{else if $.Expirado}}Pedido expirado{{else if $.AguardaCaptcha}}Falta a verificação dos portais{{else}}Emitindo certidões…{{end}}</h1>
+<div id="andamento"{{if $.AtualizarAndamento}} data-atualizar{{end}}>
+<h1>{{if .SoNoPortal}}Falta emitir no site do tribunal{{else if .EnviadoEm}}Certidões enviadas{{else if $.Expirado}}Pedido expirado{{else if $.AguardaCaptcha}}Falta a verificação dos portais{{else}}Emitindo certidões…{{end}}</h1>
 <p>{{.Consultado.Documento.Tipo}} {{.Consultado.Documento.Mascarado}} · {{dataHora .CriadoEm}}</p>
 <ul class="lista">
   {{range .Emissoes}}
@@ -11,16 +12,32 @@
   </li>
   {{end}}
 </ul>
-{{if .EnviadoEm}}
-<p class="sucesso">Enviamos tudo para <strong>{{$.Advogado.Email}}</strong> em {{dataHora .EnviadoEm}}.</p>
+{{if .SoNoPortal}}
+<p class="apoio">O link desta página também vai para <strong>{{$.Advogado.Email}}</strong>, caso prefira emitir depois.</p>
+{{else if .EnviadoEm}}
+<p class="sucesso">Enviamos {{if $.Formularios}}o resultado das outras certidões{{else}}tudo{{end}} para <strong>{{$.Advogado.Email}}</strong> em {{dataHora .EnviadoEm}}.</p>
 {{else if $.Expirado}}
 <p class="aviso">Este pedido ficou parado por mais de 24 horas e não foi enviado. Faça uma nova emissão.</p>
 {{else if $.AguardaCaptcha}}
 <p class="aviso">O e-mail só sai depois que você responder ou pular as verificações que faltam.</p>
 <a class="primario botao" href="/pedidos/{{.ID}}/captchas">Continuar</a>
 {{else}}
-<p class="apoio">Pode fechar esta tela: o e-mail chega para <strong>{{$.Advogado.Email}}</strong> assim que os portais responderem.</p>
+<p class="apoio">O e-mail chega para <strong>{{$.Advogado.Email}}</strong> assim que os portais responderem.{{if not $.Formularios}} Pode fechar esta tela.{{end}}</p>
 {{end}}
-<a class="{{if and $.AguardaCaptcha (not $.Expirado)}}secundario{{else}}primario{{end}} botao" href="/emitir">Nova emissão</a>
+</div>
+{{range $i, $f := $.Formularios}}
+<form method="post" action="{{.URL}}" target="_blank" rel="noopener" class="formulario portal" autocomplete="off">
+  <h2>{{.Nome}}</h2>
+  <p class="apoio">Esta certidão é emitida por você, no site do tribunal. O CPF ou CNPJ já vai preenchido.</p>
+  {{range .Campos}}<input type="hidden" name="{{.Nome}}" value="{{.Valor}}">
+  {{end}}
+  <label for="nome-{{$i}}">{{if $.Pedido.Consultado.Documento.EhPessoaFisica}}Nome completo{{else}}Razão social completa{{end}}</label>
+  <input id="nome-{{$i}}" name="{{.CampoNome}}" required maxlength="1000" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ajuda-{{$i}}">
+  <p class="apoio" id="ajuda-{{$i}}">Digite como está no cadastro, sem abreviar: um nome diferente pode esconder processos antigos. O nome vai direto ao tribunal; o Atesta não o recebe.</p>
+  <button type="submit" class="primario">Emitir no site do {{.Orgao}}</button>
+  <p class="apoio">Abre em outra aba. Lá, toque em <strong>Visualizar Certidão</strong> para baixar o PDF: ele fica no seu aparelho e não vai no e-mail.</p>
+</form>
+{{end}}
+<a class="{{if or $.Formularios (and $.AguardaCaptcha (not $.Expirado))}}secundario{{else}}primario{{end}} botao" href="/emitir">Nova emissão</a>
 {{end}}
 {{end}}

@@ -52,6 +52,7 @@ type Servico struct {
 	Agora         aplicacao.Relogio
 	NovoID        aplicacao.GeradorID
 	Log           *slog.Logger
+	URLBase       string        // link do pedido no e-mail
 	Tentativas    int           // por conector, para ErrPortalIndisponivel
 	Espera        time.Duration // base do backoff exponencial
 }
@@ -97,6 +98,12 @@ func (s *Servico) Solicitar(ctx context.Context, adv advogado.Advogado, document
 		if seletivo, ok := conector.(aplicacao.ConectorSeletivo); ok {
 			if err := seletivo.Aceita(c); err != nil {
 				s.registrarFalha(ctx, p, conector.Codigo(), err)
+				continue
+			}
+		}
+		if conector.Desafio() == aplicacao.EmissaoNoPortal {
+			if err := p.EncaminharAoPortal(conector.Codigo()); err != nil {
+				return nil, err
 			}
 		}
 	}
@@ -248,7 +255,7 @@ func (s *Servico) enviar(ctx context.Context, p *pedido.Pedido) error {
 
 	partes := dividir(anexos, LimiteAnexosPorEmail)
 	for i, parte := range partes {
-		m := montarEmail(s.Catalogo, p, destinatario, parte, i+1, len(partes))
+		m := s.montarEmail(p, destinatario, parte, i+1, len(partes))
 		if err := s.Mensageiro.Enviar(ctx, m); err != nil {
 			return fmt.Errorf("enviar e-mail do pedido %s: %w", p.ID, err)
 		}
@@ -319,12 +326,12 @@ func dividir(anexos []aplicacao.Anexo, limite int) [][]aplicacao.Anexo {
 	return partes
 }
 
-func montarEmail(cat *aplicacao.Catalogo, p *pedido.Pedido, para string, anexos []aplicacao.Anexo, parte, total int) aplicacao.Mensagem {
-	emitidas, falhas := 0, 0
+func (s *Servico) montarEmail(p *pedido.Pedido, para string, anexos []aplicacao.Anexo, parte, total int) aplicacao.Mensagem {
+	emitidas, falhas, noPortal := 0, 0, 0
 	var linhas strings.Builder
 	for _, e := range p.Emissoes {
 		nome, observacao := e.Conector, ""
-		if c, ok := cat.Buscar(e.Conector); ok {
+		if c, ok := s.Catalogo.Buscar(e.Conector); ok {
 			nome, observacao = c.Nome(), aplicacao.Observacao(c)
 		}
 		switch e.Situacao {
@@ -336,6 +343,9 @@ func montarEmail(cat *aplicacao.Catalogo, p *pedido.Pedido, para string, anexos 
 			}
 		case pedido.Pulada:
 			fmt.Fprintf(&linhas, "  [PULADA] %s: você preferiu não emitir\n", nome)
+		case pedido.NoPortal:
+			noPortal++
+			fmt.Fprintf(&linhas, "  [NO PORTAL] %s: não vem neste e-mail. Se ainda não emitiu, use o link:\n          %s/pedidos/%s\n", nome, s.URLBase, p.ID)
 		default:
 			falhas++
 			fmt.Fprintf(&linhas, "  [FALHA] %s: %s\n", nome, e.Motivo)
@@ -346,12 +356,17 @@ func montarEmail(cat *aplicacao.Catalogo, p *pedido.Pedido, para string, anexos 
 	if falhas > 0 {
 		assunto += fmt.Sprintf(", %d falha(s)", falhas)
 	}
+	if noPortal > 0 {
+		assunto += fmt.Sprintf(", %d no site do tribunal", noPortal)
+	}
 	if total > 1 {
 		assunto += fmt.Sprintf(" (parte %d de %d)", parte, total)
 	}
-	texto := fmt.Sprintf("Resultado do pedido de certidões para o %s %s, solicitado em %s.\n\n%s\n"+
-		"As certidões estão anexadas a este e-mail. O Atesta não guarda cópias: os arquivos já foram apagados dos nossos servidores.\n",
+	texto := fmt.Sprintf("Resultado do pedido de certidões para o %s %s, solicitado em %s.\n\n%s",
 		doc.Tipo(), doc.Formatado(), p.CriadoEm.In(fusoBrasilia).Format("02/01/2006 às 15:04"), linhas.String())
+	if emitidas > 0 {
+		texto += "\nAs certidões estão anexadas a este e-mail. O Atesta não guarda cópias: os arquivos já foram apagados dos nossos servidores.\n"
+	}
 	return aplicacao.Mensagem{Para: para, Assunto: assunto, Texto: texto, Anexos: anexos}
 }
 

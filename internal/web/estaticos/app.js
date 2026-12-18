@@ -97,6 +97,24 @@
     if (e.persisted && document.querySelector("[data-desafio]")) { location.replace(location.pathname); }
   });
 
+  // Pedido em andamento com um formulário na tela: troca só o andamento, para
+  // não apagar o nome que o advogado está digitando.
+  function atualizarAndamento() {
+    setTimeout(function () {
+      fetch(location.pathname, { credentials: "same-origin" })
+        .then(function (r) { if (!r.ok) { throw new Error("indisponível"); } return r.text(); })
+        .then(function (html) {
+          var novo = new DOMParser().parseFromString(html, "text/html").getElementById("andamento");
+          var atual = document.getElementById("andamento");
+          if (!novo || !atual) { return; } // sessão encerrada: não há o que mostrar
+          atual.replaceWith(novo);
+          if (novo.hasAttribute("data-atualizar")) { atualizarAndamento(); }
+        })
+        .catch(atualizarAndamento);
+    }, 5000);
+  }
+  if (document.querySelector("#andamento[data-atualizar]")) { atualizarAndamento(); }
+
   document.querySelectorAll("form[data-enviando]").forEach(function (form) {
     form.addEventListener("submit", function () {
       var botao = form.querySelector("button[type=submit]");

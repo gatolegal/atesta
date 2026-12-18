@@ -22,6 +22,7 @@ import (
 	"github.com/gatolegal/atesta/internal/aplicacao/emissao"
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
 	"github.com/gatolegal/atesta/internal/conectores/trt2"
+	"github.com/gatolegal/atesta/internal/conectores/trt2fisico"
 	"github.com/gatolegal/atesta/internal/conectores/tst"
 	"github.com/gatolegal/atesta/internal/configuracao"
 	awsinfra "github.com/gatolegal/atesta/internal/infra/aws"
@@ -66,6 +67,7 @@ func Catalogo(cfg configuracao.Config) *aplicacao.Catalogo {
 	return aplicacao.NovoCatalogo(
 		tst.Novo(clientePortais(cfg.URLBase), cfg.TSTURL, time.Now),
 		trt2.Novo(clientePortais(cfg.URLBase), cfg.TRT2URL, time.Now),
+		trt2fisico.Novo(cfg.TRT2FisicoURL),
 	)
 }
 
@@ -94,7 +96,7 @@ func Montar(ctx context.Context, cfg configuracao.Config, log *slog.Logger) (*Ap
 	emi := &emissao.Servico{
 		Catalogo: catalogo, Pedidos: p.pedidos, Advogados: p.advogados, Armazenamento: p.arquivos,
 		Fila: p.fila, Mensageiro: p.mensageiro, Limitador: p.limitador, Agora: time.Now, NovoID: aplicacao.NovoID, Log: log,
-		Tentativas: 3, Espera: 2 * time.Second,
+		URLBase: cfg.URLBase, Tentativas: 3, Espera: 2 * time.Second,
 	}
 	if filaMemoria != nil {
 		filaMemoria.Processar = emi.Processar

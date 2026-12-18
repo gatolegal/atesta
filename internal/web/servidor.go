@@ -14,6 +14,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -93,10 +94,22 @@ func (s *Servidor) Rotas() (http.Handler, error) {
 	}
 	var h http.Handler = mux
 	h = protecaoCSRF.Handler(h)
-	h = cabecalhosSeguranca(s.https(), h)
+	h = cabecalhosSeguranca(s.https(), s.tribunais(), h)
 	h = origemVerificada(s.SegredoOrigem, h)
 	h = registrar(s.Log, h)
 	return h, nil
+}
+
+// tribunais lista as origens dos portais em que o próprio advogado emite.
+func (s *Servidor) tribunais() []string {
+	var origens []string
+	for _, c := range s.Catalogo.Listar() {
+		if p, ok := c.(aplicacao.ConectorNoPortal); ok {
+			origens = append(origens, p.Endereco())
+		}
+	}
+	slices.Sort(origens)
+	return slices.Compact(origens) // dois conectores podem usar o mesmo site
 }
 
 func (s *Servidor) https() bool { return strings.HasPrefix(s.URLBase, "https://") }
@@ -443,10 +456,34 @@ func (s *Servidor) verPedido(w http.ResponseWriter, r *http.Request, adv advogad
 		return
 	}
 	aguarda := s.Emissao.AguardaCaptcha(p)
+	formularios := s.formulariosPortal(p)
+	// Com formulário na tela, recarregar apagaria o nome digitado: o app.js
+	// atualiza só o andamento.
+	andando := p.EnviadoEm == nil && !aguarda
 	s.renderizar(w, r, http.StatusOK, "pedido", dados{
 		"Titulo": "Pedido", "Advogado": adv, "Pedido": p, "AguardaCaptcha": aguarda, "Expirado": s.Emissao.Expirado(p),
-		"Atualizar": p.EnviadoEm == nil && !aguarda,
+		"Formularios": formularios, "Atualizar": andando && len(formularios) == 0, "AtualizarAndamento": andando && len(formularios) > 0,
 	})
+}
+
+type formularioTela struct {
+	Nome string
+	aplicacao.FormularioPortal
+}
+
+// formulariosPortal monta os formulários das certidões que o próprio advogado emite.
+func (s *Servidor) formulariosPortal(p *pedido.Pedido) []formularioTela {
+	var lista []formularioTela
+	for _, e := range p.Emissoes {
+		if e.Situacao != pedido.NoPortal {
+			continue
+		}
+		c, _ := s.Catalogo.Buscar(e.Conector)
+		if portal, ok := c.(aplicacao.ConectorNoPortal); ok {
+			lista = append(lista, formularioTela{Nome: portal.Nome(), FormularioPortal: portal.Formulario(p.Consultado)})
+		}
+	}
+	return lista
 }
 
 // --- conectores
@@ -519,7 +556,7 @@ func (s *Servidor) dadosGuia(adv advogado.Advogado) dados {
 
 type conectorTela struct {
 	Codigo, Nome, Observacao string
-	Ativo, Captcha           bool
+	Ativo, Captcha, NoPortal bool
 }
 
 func (s *Servidor) dadosConectores(adv advogado.Advogado, salvo bool) dados {
@@ -528,7 +565,7 @@ func (s *Servidor) dadosConectores(adv advogado.Advogado, salvo bool) dados {
 		lista = append(lista, conectorTela{
 			Codigo: c.Codigo(), Nome: c.Nome(), Observacao: aplicacao.Observacao(c),
 			Ativo:   contem(adv.ConectoresAtivos, c.Codigo()),
-			Captcha: c.Desafio() == aplicacao.DesafioCaptcha,
+			Captcha: c.Desafio() == aplicacao.DesafioCaptcha, NoPortal: c.Desafio() == aplicacao.EmissaoNoPortal,
 		})
 	}
 	return dados{"Titulo": "Conectores", "Advogado": adv, "Conectores": lista, "Salvo": salvo}
@@ -566,7 +603,8 @@ var fusoBrasilia = time.FixedZone("BRT", -3*60*60)
 var funcoes = template.FuncMap{
 	"dataHora": func(t time.Time) string { return t.In(fusoBrasilia).Format("02/01/2006 15:04") },
 	"situacao": func(s pedido.Situacao) string {
-		return map[pedido.Situacao]string{pedido.Pendente: "Emitindo…", pedido.Emitida: "Emitida", pedido.Falhou: "Falhou", pedido.Pulada: "Pulada"}[s]
+		return map[pedido.Situacao]string{pedido.Pendente: "Emitindo…", pedido.Emitida: "Emitida", pedido.Falhou: "Falhou", pedido.Pulada: "Pulada",
+			pedido.NoPortal: "No site do tribunal"}[s]
 	},
 	"nomeCurto": aplicacao.NomeCurto,
 	"nomeConector": func(c *aplicacao.Catalogo, codigo string) string {
