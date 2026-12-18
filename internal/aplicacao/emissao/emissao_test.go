@@ -432,11 +432,11 @@ func TestLimiteDeConsultasAosPortais(t *testing.T) {
 	ctx := context.Background()
 	p := a.solicitar(t)
 	for range emissao.LimiteChamadasPortais {
-		if _, err := a.servico.NovoDesafio(ctx, a.adv, "tst"); err != nil {
+		if _, err := a.servico.NovoDesafio(ctx, a.adv, p.ID, "tst"); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := a.servico.NovoDesafio(ctx, a.adv, "tst"); !errors.Is(err, emissao.ErrMuitasChamadas) {
+	if _, err := a.servico.NovoDesafio(ctx, a.adv, p.ID, "tst"); !errors.Is(err, emissao.ErrMuitasChamadas) {
 		t.Errorf("NovoDesafio além do limite: erro = %v", err)
 	}
 	if err := a.servico.ResponderCaptcha(ctx, a.adv, p.ID, "tst", aplicacao.RespostaDesafio{Token: "t", Resposta: "r"}); !errors.Is(err, emissao.ErrMuitasChamadas) {
@@ -445,7 +445,7 @@ func TestLimiteDeConsultasAosPortais(t *testing.T) {
 	if tst.Chamadas() != 0 {
 		t.Error("portal não pode ser chamado depois do limite")
 	}
-	if _, err := a.servico.NovoDesafio(ctx, a.adv, "trt"); err != nil {
+	if _, err := a.servico.NovoDesafio(ctx, a.adv, p.ID, "trt"); err != nil {
 		t.Errorf("limite de um portal bloqueou outro: %v", err)
 	}
 	if err := a.servico.PularCaptcha(ctx, a.adv, p.ID, "trt"); err != nil {
@@ -457,5 +457,76 @@ func TestLimiteDeConsultasAosPortais(t *testing.T) {
 	// O alarme de produção filtra por este campo (infra/prod/observabilidade.tf).
 	if !strings.Contains(logs.String(), `"evento":"limite_portais"`) {
 		t.Error("bloqueio pelo limite precisa gerar o log que alimenta a métrica LimitePortaisAtingido")
+	}
+}
+
+// Risco: o advogado digitar um captcha para um documento que o portal não
+// aceita, ou a contagem de verificações incluir esse portal.
+func TestConsultadoRecusado_FalhaSemPedirCaptcha(t *testing.T) {
+	recusa := fmt.Errorf("%w: CNPJ com letras", aplicacao.ErrDadosRecusados)
+	a := novoAmbiente(t, &testes.ConectorFalso{Cod: "a", ComDesafio: true, Recusa: recusa}, &testes.ConectorFalso{Cod: "b", ComDesafio: true})
+	etapa, err := a.servico.ProximoCaptcha(context.Background(), a.adv, a.solicitar(t).ID)
+	if err != nil || etapa == nil || etapa.Conector.Codigo() != "b" || etapa.Numero != 1 || etapa.Total != 1 {
+		t.Fatalf("etapa = %+v, %v; esperado b, 1 de 1", etapa, err)
+	}
+	a.solicitarEProcessar(t, map[string]aplicacao.RespostaDesafio{"b": {Token: "t", Resposta: "r"}})
+	if m := a.caixa.Todas()[0]; !strings.Contains(m.Texto, "CNPJ com letras") || len(m.Anexos) != 1 {
+		t.Errorf("e-mail deveria explicar a recusa e trazer a outra certidão: %q", m.Texto)
+	}
+}
+
+// Risco: o advogado tratar como completa uma certidão que tem limites.
+func TestObservacaoDoConector_VaiNoEmail(t *testing.T) {
+	a := novoAmbiente(t, &testes.ConectorFalso{Cod: "trt", Aviso: "não inclui processos físicos."})
+	a.solicitarEProcessar(t, nil)
+	if m := a.caixa.Todas()[0]; !strings.Contains(m.Texto, "Atenção: não inclui processos físicos.") {
+		t.Errorf("e-mail sem a observação: %q", m.Texto)
+	}
+}
+
+// Risco: se nenhum portal aceitar o documento, o pedido ficar parado esperando
+// um captcha que nunca vem, e o advogado sem resposta.
+func TestTodosRecusam_EmailSaiSoComAsFalhas(t *testing.T) {
+	recusa := fmt.Errorf("%w: CNPJ com letras", aplicacao.ErrDadosRecusados)
+	c := &testes.ConectorFalso{Cod: "a", ComDesafio: true, Recusa: recusa}
+	a := novoAmbiente(t, c)
+	p := a.solicitar(t)
+	if etapa, err := a.servico.ProximoCaptcha(context.Background(), a.adv, p.ID); err != nil || etapa != nil {
+		t.Fatalf("etapa = %+v, %v; esperado nenhum captcha", etapa, err)
+	}
+	a.solicitarEProcessar(t, nil)
+	msgs := a.caixa.Todas()
+	if len(msgs) != 1 || len(msgs[0].Anexos) != 0 || !strings.Contains(msgs[0].Texto, "CNPJ com letras") {
+		t.Errorf("esperado um e-mail só com a falha: %+v", msgs)
+	}
+	if c.Chamadas() != 0 {
+		t.Error("portal que recusa o documento não pode ser chamado")
+	}
+}
+
+// Risco: "trocar imagem" gastar consultas ao portal por uma certidão que não
+// está mais à espera de captcha.
+func TestNovoDesafio_SoParaCaptchaPendente(t *testing.T) {
+	a := novoAmbiente(t, &testes.ConectorFalso{Cod: "emitido", ComDesafio: true}, &testes.ConectorFalso{Cod: "pulado", ComDesafio: true},
+		&testes.ConectorFalso{Cod: "recusado", ComDesafio: true, Recusa: aplicacao.ErrDadosRecusados}, &testes.ConectorFalso{Cod: "pendente", ComDesafio: true})
+	ctx := context.Background()
+	p := a.solicitar(t)
+	if err := a.servico.ResponderCaptcha(ctx, a.adv, p.ID, "emitido", aplicacao.RespostaDesafio{Token: "t", Resposta: "r"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.servico.PularCaptcha(ctx, a.adv, p.ID, "pulado"); err != nil {
+		t.Fatal(err)
+	}
+	for _, codigo := range []string{"emitido", "pulado", "recusado", "inexistente"} {
+		if _, err := a.servico.NovoDesafio(ctx, a.adv, p.ID, codigo); !errors.Is(err, aplicacao.ErrNaoEncontrado) {
+			t.Errorf("%s: erro = %v; esperado ErrNaoEncontrado", codigo, err)
+		}
+	}
+	if _, err := a.servico.NovoDesafio(ctx, a.adv, p.ID, "pendente"); err != nil {
+		t.Errorf("pendente: %v", err)
+	}
+	a.servico.Agora = func() time.Time { return p.CriadoEm.Add(emissao.PrazoCaptcha + time.Second) }
+	if _, err := a.servico.NovoDesafio(ctx, a.adv, p.ID, "pendente"); !errors.Is(err, aplicacao.ErrNaoEncontrado) {
+		t.Errorf("pedido expirado: erro = %v; esperado ErrNaoEncontrado", err)
 	}
 }

@@ -67,7 +67,7 @@ func (s *Servidor) Rotas() (http.Handler, error) {
 
 	mux.Handle("GET /emitir", s.autenticado(s.formularioEmitir))
 	mux.Handle("POST /emitir", s.autenticado(s.emitir))
-	mux.Handle("GET /desafios/{codigo}", s.autenticado(s.novoDesafio))
+	mux.Handle("GET /pedidos/{id}/desafios/{codigo}", s.autenticado(s.novoDesafio))
 	mux.Handle("GET /pedidos", s.autenticado(s.listarPedidos))
 	mux.Handle("GET /pedidos/{id}", s.autenticado(s.verPedido))
 	mux.Handle("GET /pedidos/{id}/captchas", s.autenticado(s.verCaptcha))
@@ -346,7 +346,7 @@ func (s *Servidor) pedidoNaoEncontrado(w http.ResponseWriter, r *http.Request, a
 }
 
 func (s *Servidor) novoDesafio(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
-	d, err := s.Emissao.NovoDesafio(r.Context(), adv, r.PathValue("codigo"))
+	d, err := s.Emissao.NovoDesafio(r.Context(), adv, r.PathValue("id"), r.PathValue("codigo"))
 	if errors.Is(err, aplicacao.ErrNaoEncontrado) {
 		http.NotFound(w, r)
 		return
@@ -456,15 +456,15 @@ func (s *Servidor) dadosGuia(adv advogado.Advogado) dados {
 }
 
 type conectorTela struct {
-	Codigo, Nome   string
-	Ativo, Captcha bool
+	Codigo, Nome, Observacao string
+	Ativo, Captcha           bool
 }
 
 func (s *Servidor) dadosConectores(adv advogado.Advogado, salvo bool) dados {
 	var lista []conectorTela
 	for _, c := range s.Catalogo.Listar() {
 		lista = append(lista, conectorTela{
-			Codigo: c.Codigo(), Nome: c.Nome(),
+			Codigo: c.Codigo(), Nome: c.Nome(), Observacao: aplicacao.Observacao(c),
 			Ativo:   contem(adv.ConectoresAtivos, c.Codigo()),
 			Captcha: c.Desafio() == aplicacao.DesafioCaptcha,
 		})

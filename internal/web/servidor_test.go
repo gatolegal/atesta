@@ -234,7 +234,7 @@ func TestLimiteDoPortal_ExplicaAoAdvogado(t *testing.T) {
 	a.entrar(t, c)
 	caminho := a.pedir(t, c)
 	for range emissao.LimiteChamadasPortais {
-		c.get(t, "/desafios/tst")
+		c.get(t, caminho+"/desafios/tst")
 	}
 	resp, html := c.post(t, caminho+"/captchas", url.Values{"codigo": {"tst"}, "token": {"t"}, "resposta": {"abc123"}})
 	if resp.StatusCode != http.StatusTooManyRequests || strings.Count(html, "Muitas consultas") != 1 || !strings.Contains(html, "Pular esta certidão") {
@@ -245,7 +245,7 @@ func TestLimiteDoPortal_ExplicaAoAdvogado(t *testing.T) {
 func TestPaginasProtegidas_RedirecionamParaLogin(t *testing.T) {
 	a := novoAmbiente(t, "")
 	c := a.cliente(t)
-	for _, caminho := range []string{"/emitir", "/pedidos", "/conectores", "/pedidos/x", "/pedidos/x/captchas", "/desafios/tst"} {
+	for _, caminho := range []string{"/emitir", "/pedidos", "/conectores", "/pedidos/x", "/pedidos/x/captchas", "/pedidos/x/desafios/tst"} {
 		resp, _ := c.get(t, caminho)
 		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/entrar" {
 			t.Errorf("GET %s sem sessão = %d %s", caminho, resp.StatusCode, resp.Header.Get("Location"))
@@ -322,6 +322,12 @@ func TestPedidoDeOutroAdvogado_404(t *testing.T) {
 	}
 	if resp, _ = intruso.get(t, caminho+"/captchas"); resp.StatusCode != http.StatusNotFound {
 		t.Errorf("intruso abriu os captchas do pedido: %d", resp.StatusCode)
+	}
+	if resp, _ = intruso.get(t, caminho+"/desafios/tst"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("intruso trocou o captcha do pedido: %d", resp.StatusCode)
+	}
+	if resp, _ = dono.get(t, caminho+"/desafios/tst"); resp.StatusCode != http.StatusOK {
+		t.Errorf("dono não conseguiu trocar a imagem: %d", resp.StatusCode)
 	}
 	for _, acao := range []string{"/captchas", "/captchas/pular"} {
 		if resp, _ = intruso.post(t, caminho+acao, url.Values{"codigo": {"tst"}, "token": {"t"}, "resposta": {"r"}}); resp.StatusCode != http.StatusNotFound {
@@ -415,5 +421,18 @@ func TestPrimeiroAcesso_GuiaLevaAPrimeiraEmissao(t *testing.T) {
 	_, html = c.get(t, "/guia")
 	if !strings.Contains(html, "Guia do Atesta") {
 		t.Error("guia deve continuar acessível pelo menu depois do primeiro acesso")
+	}
+}
+
+// Risco: o advogado ativar um conector sem saber o que a certidão não cobre.
+func TestObservacaoDoConector_VisivelNoGuiaENosConectores(t *testing.T) {
+	a := novoAmbiente(t, "")
+	a.tst.Aviso = "não inclui <físicos>."
+	c := a.cliente(t)
+	a.entrar(t, c)
+	for _, caminho := range []string{"/guia", "/conectores"} {
+		if _, corpo := c.get(t, caminho); !strings.Contains(corpo, "não inclui &lt;físicos&gt;.") {
+			t.Errorf("%s sem a observação", caminho)
+		}
 	}
 }

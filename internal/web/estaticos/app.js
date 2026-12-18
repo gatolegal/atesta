@@ -23,8 +23,7 @@
   // "automatica" = ninguém pediu a troca: não pode apagar o que a pessoa
   // começou a digitar enquanto a imagem nova vinha.
   function trocarCaptcha(bloco, comAudio, automatica) {
-    var codigo = bloco.getAttribute("data-desafio");
-    var url = "/desafios/" + encodeURIComponent(codigo) + (comAudio ? "?audio" : "");
+    var url = bloco.getAttribute("data-desafio") + (comAudio ? "?audio" : "");
     return fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       .then(function (r) { if (!r.ok) { throw new Error("captcha indisponível"); } return r.json(); })
       .then(function (d) {

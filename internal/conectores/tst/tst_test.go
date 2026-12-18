@@ -66,7 +66,7 @@ func cnpj(t *testing.T) consultado.Consultado {
 func TestNovoDesafio_LeCaptchaRealEExpiracaoDoToken(t *testing.T) {
 	c := novoPortal(t, responder(200, "application/json;charset=UTF-8", fixture(t, "captcha.json")), nil)
 
-	d, err := c.NovoDesafio(context.Background())
+	d, err := c.NovoDesafio(context.Background(), consultado.Consultado{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +89,7 @@ func TestNovoDesafio_PortalForaDoAr(t *testing.T) {
 	}
 	for nome, h := range casos {
 		t.Run(nome, func(t *testing.T) {
-			_, err := novoPortal(t, h, nil).NovoDesafio(context.Background())
+			_, err := novoPortal(t, h, nil).NovoDesafio(context.Background(), consultado.Consultado{})
 			if !errors.Is(err, aplicacao.ErrPortalIndisponivel) {
 				t.Errorf("erro = %v; esperado ErrPortalIndisponivel", err)
 			}

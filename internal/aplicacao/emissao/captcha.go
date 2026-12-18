@@ -9,6 +9,7 @@ import (
 
 	"github.com/gatolegal/atesta/internal/aplicacao"
 	"github.com/gatolegal/atesta/internal/dominio/advogado"
+	"github.com/gatolegal/atesta/internal/dominio/consultado"
 	"github.com/gatolegal/atesta/internal/dominio/pedido"
 )
 
@@ -49,7 +50,7 @@ func (s *Servico) ProximoCaptcha(ctx context.Context, adv advogado.Advogado, id 
 	}
 	conector := pendentes[0]
 	etapa := &EtapaCaptcha{Pedido: p, Conector: conector, Numero: total - len(pendentes) + 1, Total: total}
-	etapa.Desafio, err = s.buscarDesafio(ctx, adv, conector)
+	etapa.Desafio, err = s.buscarDesafio(ctx, adv, conector, p.Consultado)
 	switch {
 	case errors.Is(err, ErrMuitasChamadas):
 		etapa.Limitado = true
@@ -60,21 +61,29 @@ func (s *Servico) ProximoCaptcha(ctx context.Context, adv advogado.Advogado, id 
 	return etapa, nil
 }
 
-// NovoDesafio busca outro captcha de um conector ativo ("trocar imagem").
-func (s *Servico) NovoDesafio(ctx context.Context, adv advogado.Advogado, codigo string) (aplicacao.Desafio, error) {
-	for _, c := range s.Catalogo.Ativos(adv.ConectoresAtivos) {
-		if cd, ok := c.(aplicacao.ConectorComDesafio); ok && c.Codigo() == codigo {
-			return s.buscarDesafio(ctx, adv, cd)
+// NovoDesafio busca outro captcha de um conector pendente no pedido ("trocar imagem").
+func (s *Servico) NovoDesafio(ctx context.Context, adv advogado.Advogado, id, codigo string) (aplicacao.Desafio, error) {
+	p, err := s.Buscar(ctx, adv, id)
+	if err != nil {
+		return aplicacao.Desafio{}, err
+	}
+	if s.expirado(p) {
+		return aplicacao.Desafio{}, aplicacao.ErrNaoEncontrado
+	}
+	pendentes, _ := s.captchas(p)
+	for _, c := range pendentes {
+		if c.Codigo() == codigo {
+			return s.buscarDesafio(ctx, adv, c, p.Consultado)
 		}
 	}
 	return aplicacao.Desafio{}, aplicacao.ErrNaoEncontrado
 }
 
-func (s *Servico) buscarDesafio(ctx context.Context, adv advogado.Advogado, c aplicacao.ConectorComDesafio) (aplicacao.Desafio, error) {
+func (s *Servico) buscarDesafio(ctx context.Context, adv advogado.Advogado, c aplicacao.ConectorComDesafio, cons consultado.Consultado) (aplicacao.Desafio, error) {
 	if err := s.permitir(ctx, adv, c.Codigo()); err != nil {
 		return aplicacao.Desafio{}, err
 	}
-	return c.NovoDesafio(ctx)
+	return c.NovoDesafio(ctx, cons)
 }
 
 // ResponderCaptcha emite a certidão na hora e grava o resultado. Com
@@ -87,6 +96,7 @@ func (s *Servico) ResponderCaptcha(ctx context.Context, adv advogado.Advogado, i
 		cert, err := c.Emitir(ctx, p.Consultado, r)
 		switch {
 		case errors.Is(err, aplicacao.ErrDesafioInvalido):
+			s.Log.InfoContext(ctx, "captcha recusado", "pedido", p.ID, "conector", codigo, "erro", err)
 			return err
 		case err != nil:
 			s.registrarFalha(ctx, p, codigo, err)
@@ -158,7 +168,7 @@ func (s *Servico) expirado(p *pedido.Pedido) bool {
 func (s *Servico) captchas(p *pedido.Pedido) (pendentes []aplicacao.ConectorComDesafio, total int) {
 	for _, e := range p.Emissoes {
 		c, ok := s.comDesafio(e.Conector)
-		if !ok {
+		if !ok || recusado(c, p) {
 			continue
 		}
 		total++
@@ -167,6 +177,12 @@ func (s *Servico) captchas(p *pedido.Pedido) (pendentes []aplicacao.ConectorComD
 		}
 	}
 	return pendentes, total
+}
+
+// recusado diz se o conector nem chegou a pedir captcha neste pedido.
+func recusado(c aplicacao.Conector, p *pedido.Pedido) bool {
+	seletivo, ok := c.(aplicacao.ConectorSeletivo)
+	return ok && seletivo.Aceita(p.Consultado) != nil
 }
 
 func (s *Servico) comDesafio(codigo string) (aplicacao.ConectorComDesafio, bool) {

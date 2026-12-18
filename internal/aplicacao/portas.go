@@ -66,7 +66,27 @@ type Conector interface {
 // ConectorComDesafio é implementado pelos conectores com Desafio() != SemDesafio.
 type ConectorComDesafio interface {
 	Conector
-	NovoDesafio(ctx context.Context) (Desafio, error)
+	// NovoDesafio recebe o consultado porque há portal que amarra o captcha à pesquisa.
+	NovoDesafio(ctx context.Context, c consultado.Consultado) (Desafio, error)
+}
+
+// ConectorSeletivo é opcional: recusa, antes do captcha, o consultado que o
+// portal não atende. O erro deve envolver ErrDadosRecusados.
+type ConectorSeletivo interface {
+	Aceita(c consultado.Consultado) error
+}
+
+// ConectorComObservacao é opcional: avisa o advogado do que a certidão não cobre.
+type ConectorComObservacao interface {
+	Observacao() string
+}
+
+// Observacao devolve o aviso do conector, ou vazio se ele não tiver.
+func Observacao(c Conector) string {
+	if o, ok := c.(ConectorComObservacao); ok {
+		return o.Observacao()
+	}
+	return ""
 }
 
 type RepositorioAdvogados interface {

@@ -12,7 +12,7 @@
   <a class="primario botao" href="{{$acao}}">Tentar de novo</a>
   {{else}}
   <form method="post" action="{{$acao}}" class="resposta-captcha" data-enviando="Emitindo…"
-        data-desafio="{{.Etapa.Conector.Codigo}}" data-expira="{{.Desafio.ExpiraEm}}" data-caracteres="{{.Desafio.Caracteres}}">
+        data-desafio="/pedidos/{{.Etapa.Pedido.ID}}/desafios/{{.Etapa.Conector.Codigo}}" data-expira="{{.Desafio.ExpiraEm}}" data-caracteres="{{.Desafio.Caracteres}}">
     <p class="apoio">Digite os caracteres da imagem. O portal exige essa verificação.{{if .Desafio.Caracteres}} Ao digitar o último, a tela segue sozinha.{{end}}</p>
     <img class="captcha" src="{{.Desafio.Imagem}}" alt="Imagem de verificação do portal" width="300" height="90">
     <div class="acoes-captcha">

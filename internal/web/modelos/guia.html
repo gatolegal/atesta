@@ -6,11 +6,11 @@ Cada portal é um <strong>conector</strong>. Comece pelo primeiro em quatro pass
 <ol class="passos">
   <li>
     <strong>Ative o conector</strong>
-    <span>Escolha abaixo o portal. Hoje está disponível a CNDT do TST, que vale 180 dias e só lista condenações trabalhistas definitivas.</span>
+    <span>Escolha abaixo os portais. Cada um mostra o que a certidão cobre e o que fica de fora.</span>
   </li>
   <li>
     <strong>Informe o consultado</strong>
-    <span>Na tela <em>Emitir</em>, digite o CPF ou o CNPJ (o CNPJ com letras também vale). Mais nada é pedido pelo TST.</span>
+    <span>Na tela <em>Emitir</em>, digite o CPF ou o CNPJ (o CNPJ com letras também vale). Mais nada é pedido.</span>
   </li>
   <li>
     <strong>Digite os caracteres da imagem</strong>
@@ -29,7 +29,7 @@ Cada portal é um <strong>conector</strong>. Comece pelo primeiro em quatro pass
   {{range .Conectores}}
   <label class="opcao">
     <input type="checkbox" name="conector" value="{{.Codigo}}" {{if .Ativo}}checked{{end}}>
-    <span>{{.Nome}}{{if .Captcha}} <small class="selo">pede captcha</small>{{end}}</span>
+    <span>{{.Nome}}{{if .Captcha}} <small class="selo">pede captcha</small>{{end}}{{if .Observacao}}<small class="observacao">{{.Observacao}}</small>{{end}}</span>
   </label>
   {{end}}
   <button type="submit" class="primario">Ativar e emitir a primeira certidão</button>

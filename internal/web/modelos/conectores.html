@@ -6,7 +6,7 @@
   {{range .Conectores}}
   <label class="opcao">
     <input type="checkbox" name="conector" value="{{.Codigo}}" {{if .Ativo}}checked{{end}}>
-    <span>{{.Nome}}{{if .Captcha}} <small class="selo">pede captcha</small>{{end}}</span>
+    <span>{{.Nome}}{{if .Captcha}} <small class="selo">pede captcha</small>{{end}}{{if .Observacao}}<small class="observacao">{{.Observacao}}</small>{{end}}</span>
   </label>
   {{end}}
   <button type="submit" class="primario">Salvar</button>

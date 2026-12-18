@@ -34,7 +34,6 @@ import (
 
 const (
 	CodigoConector = "tst-cndt"
-	URLPadrao      = "https://cndt-certidao.tst.jus.br"
 
 	limiteCaptcha  = 4 << 20  // o áudio em base64 tem ~470 KB
 	limitePDF      = 10 << 20 // a CNDT tem poucas dezenas de KB
@@ -57,8 +56,9 @@ func Novo(cliente *http.Client, urlBase string, agora func() time.Time) *Conecto
 	return &Conector{cliente: cliente, urlBase: strings.TrimRight(urlBase, "/"), agora: agora}
 }
 
-func (c *Conector) Codigo() string { return CodigoConector }
-func (c *Conector) Nome() string   { return "Certidão Negativa de Débitos Trabalhistas (TST)" }
+func (c *Conector) Codigo() string     { return CodigoConector }
+func (c *Conector) Nome() string       { return "Certidão Negativa de Débitos Trabalhistas (TST)" }
+func (c *Conector) Observacao() string { return "só lista condenações trabalhistas definitivas." }
 func (c *Conector) Desafio() aplicacao.TipoDesafio {
 	return aplicacao.DesafioCaptcha
 }
@@ -70,7 +70,7 @@ type respostaCaptcha struct {
 }
 
 // NovoDesafio busca um captcha no portal.
-func (c *Conector) NovoDesafio(ctx context.Context) (aplicacao.Desafio, error) {
+func (c *Conector) NovoDesafio(ctx context.Context, _ consultado.Consultado) (aplicacao.Desafio, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.urlBase+"/api/captcha", nil)
 	if err != nil {
 		return aplicacao.Desafio{}, err
@@ -209,4 +209,7 @@ func mensagemDeErro(corpo io.Reader) string {
 	return msg
 }
 
-var _ aplicacao.ConectorComDesafio = (*Conector)(nil)
+var (
+	_ aplicacao.ConectorComDesafio    = (*Conector)(nil)
+	_ aplicacao.ConectorComObservacao = (*Conector)(nil)
+)

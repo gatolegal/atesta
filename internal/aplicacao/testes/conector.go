@@ -19,6 +19,8 @@ type ConectorFalso struct {
 	Conteudo   []byte
 	// ErroDesafio simula o portal fora do ar ao buscar o captcha.
 	ErroDesafio error
+	Recusa      error  // devolvido por Aceita
+	Aviso       string // devolvido por Observacao
 
 	mu        sync.Mutex
 	chamadas  int
@@ -28,6 +30,9 @@ type ConectorFalso struct {
 func (c *ConectorFalso) Codigo() string { return c.Cod }
 func (c *ConectorFalso) Nome() string   { return "Portal " + c.Cod }
 
+func (c *ConectorFalso) Aceita(consultado.Consultado) error { return c.Recusa }
+func (c *ConectorFalso) Observacao() string                 { return c.Aviso }
+
 func (c *ConectorFalso) Desafio() aplicacao.TipoDesafio {
 	if c.ComDesafio {
 		return aplicacao.DesafioCaptcha
@@ -35,7 +40,7 @@ func (c *ConectorFalso) Desafio() aplicacao.TipoDesafio {
 	return aplicacao.SemDesafio
 }
 
-func (c *ConectorFalso) NovoDesafio(context.Context) (aplicacao.Desafio, error) {
+func (c *ConectorFalso) NovoDesafio(context.Context, consultado.Consultado) (aplicacao.Desafio, error) {
 	if c.ErroDesafio != nil {
 		return aplicacao.Desafio{}, c.ErroDesafio
 	}

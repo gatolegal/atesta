@@ -93,6 +93,13 @@ func (s *Servico) Solicitar(ctx context.Context, adv advogado.Advogado, document
 	if err != nil {
 		return nil, err
 	}
+	for _, conector := range conectores {
+		if seletivo, ok := conector.(aplicacao.ConectorSeletivo); ok {
+			if err := seletivo.Aceita(c); err != nil {
+				s.registrarFalha(ctx, p, conector.Codigo(), err)
+			}
+		}
+	}
 	if err := s.salvarEPublicar(ctx, p); err != nil {
 		return nil, err
 	}
@@ -313,14 +320,17 @@ func montarEmail(cat *aplicacao.Catalogo, p *pedido.Pedido, para string, anexos 
 	emitidas, falhas := 0, 0
 	var linhas strings.Builder
 	for _, e := range p.Emissoes {
-		nome := e.Conector
+		nome, observacao := e.Conector, ""
 		if c, ok := cat.Buscar(e.Conector); ok {
-			nome = c.Nome()
+			nome, observacao = c.Nome(), aplicacao.Observacao(c)
 		}
 		switch e.Situacao {
 		case pedido.Emitida:
 			emitidas++
 			fmt.Fprintf(&linhas, "  [OK]    %s (anexo)\n", nome)
+			if observacao != "" {
+				fmt.Fprintf(&linhas, "          Atenção: %s\n", observacao)
+			}
 		case pedido.Pulada:
 			fmt.Fprintf(&linhas, "  [PULADA] %s: você preferiu não emitir\n", nome)
 		default:

@@ -82,7 +82,9 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 
 .opcao { display: flex; gap: .75rem; align-items: flex-start; font-weight: 400; padding: .6rem 0; border-bottom: 1px solid var(--borda); }
 .opcao input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; }
-.selo { background: var(--amarelo-fundo); border-radius: 999px; padding: .05rem .5rem; color: #7a5300; }
+.observacao { display: block; color: var(--apoio); }
+.observacao::first-letter { text-transform: uppercase; }
+.selo { white-space: nowrap; background: var(--amarelo-fundo); border-radius: 999px; padding: .05rem .5rem; color: #7a5300; }
 
 @media (min-width: 48rem) {
   h1 { font-size: 1.8rem; }
@@ -92,5 +94,5 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 
 .passos { padding-left: 1.25rem; margin: 1rem 0 1.25rem; display: flex; flex-direction: column; gap: .75rem; }
 .passos li { padding-left: .25rem; }
-.passos li strong { display: block; color: var(--marinho); }
+.passos > li > strong { display: block; color: var(--marinho); }
 .passos li span { color: var(--apoio); font-size: .95rem; }
