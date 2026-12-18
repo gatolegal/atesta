@@ -3,8 +3,10 @@
 Atesta is a web service for lawyers. The lawyer enters the CPF or CNPJ (Brazilian individual or company
 tax ID) of the person or company to check, and Atesta issues the certificates on the courts' and public
 agencies' portals (the *connectors*) and delivers all of them in a single email, with the PDFs attached.
-There are two connectors today: the labor-debt clearance certificate (CNDT) from the Superior Labor Court
-(TST), and the electronic labor-lawsuit certificate from the 2nd Region Labor Court (TRT2). Sign-up is closed: the operator creates the accounts.
+There are three connectors today: the labor-debt clearance certificate (CNDT) from the Superior Labor Court
+(TST), and the labor-lawsuit certificates from the 2nd Region Labor Court (TRT2), for electronic and for
+paper cases. Paper cases are the exception: the lawyer issues the certificate on the court's site, with the
+data filled in by Atesta, and the PDF does not go through the email. Sign-up is closed: the operator creates the accounts.
 
 ## At a glance
 

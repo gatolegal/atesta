@@ -18,7 +18,8 @@ O que está aqui é o que o código e a configuração da conta comprovam.
 ## Proteção das páginas
 
 - **Formulários:** proteção contra requisições forjadas de outros sites (CSRF), pela origem do pedido.
-- **Cabeçalhos:** HSTS, política de conteúdo restrita (CSP: só recursos do próprio site), proibição de
+- **Cabeçalhos:** HSTS, política de conteúdo restrita (CSP: só recursos do próprio site; formulários só para o próprio site e
+  para o tribunal em que o advogado emite direto), proibição de
   abrir em *frame* e `Referrer-Policy: no-referrer`, para o link de acesso não vazar para outros sites.
 - **Entrada única:** a aplicação recusa quem chega sem o cabeçalho secreto que só o CloudFront envia;
   o endereço direto da função não serve páginas.
@@ -44,6 +45,7 @@ O que está aqui é o que o código e a configuração da conta comprovam.
 | Link de acesso (*hash*) | DynamoDB | 15 minutos (expira sozinho) |
 | Sessão (*hash*) | DynamoDB | 30 dias (expira sozinha) |
 | CPF/CNPJ consultado e situação do pedido | DynamoDB | 30 dias (expira sozinho) |
+| Nome do consultado (processos físicos do TRT2) | Não recebemos: vai do navegador direto ao tribunal | — |
 | PDF das certidões | S3 | Apagado logo depois do envio; uma regra do bucket apaga o que sobrar em 3 dias |
 | Fila de pedidos | SQS | No máximo 1 dia |
 | Logs técnicos | CloudWatch | 30 dias; os eventos registrados não incluem CPF/CNPJ nem e-mail |

@@ -27,8 +27,8 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 |---|---|---|---|
 | TST | Labor debt clearance certificate (CNDT) | ✅ available | Type the portal's captcha (1 field) |
 | TRT 2nd Region | Labor lawsuits, electronic cases (PJe) | ✅ available | Type the portal's captcha (1 field) |
-| TRT 2nd Region | Labor lawsuits, paper cases | 🔜 next | — |
-| CJF | Unified Federal Justice certificate | 🔜 | — |
+| TRT 2nd Region | Labor lawsuits, paper cases | ✅ available | Type the full name and issue on the court's site, with the CPF/CNPJ already filled in |
+| CJF | Unified Federal Justice certificate | 🔜 next | — |
 | TJSP (eSAJ) | State court, first instance | 🔜 | — |
 | São Paulo City Hall | Municipal tax clearance | 🔜 | — |
 | Federal Revenue/PGFN | Federal tax clearance (via SERPRO) | 🔜 | — |
@@ -36,6 +36,11 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 
 The TRT2 portal returns the certificate as a web page: Atesta checks the searched document and generates a
 PDF with the full text and the verification code. It does not cover paper cases or permanently archived ones.
+
+TRT2's paper-case system does not serve programs. So the request page opens the court's site with the data
+filled in, and the official PDF downloads to the lawyer's device. It is not in the e-mail, which only carries
+the link to issue it; the other certificates do not wait for this step. The name goes straight from the
+browser to the court: Atesta never receives it.
 
 Connectors are built **one at a time**, always choosing the path with the least user interaction.
 

@@ -25,8 +25,8 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 |---|---|---|---|
 | TST | Certidão Negativa de Débitos Trabalhistas (CNDT) | ✅ disponível | Digitar o captcha do portal (1 campo) |
 | TRT 2ª Região | Ações trabalhistas, processos eletrônicos (PJe) | ✅ disponível | Digitar o captcha do portal (1 campo) |
-| TRT 2ª Região | Ações trabalhistas, processos físicos | 🔜 próximo | — |
-| CJF | Certidão unificada da Justiça Federal | 🔜 | — |
+| TRT 2ª Região | Ações trabalhistas, processos físicos | ✅ disponível | Digitar o nome completo e emitir no site do tribunal, com o CPF/CNPJ já preenchido |
+| CJF | Certidão unificada da Justiça Federal | 🔜 próximo | — |
 | TJSP (eSAJ) | Certidões de 1ª instância | 🔜 | — |
 | Prefeitura de SP | Tributos mobiliários/imobiliários | 🔜 | — |
 | Receita/PGFN | CND federal (via SERPRO) | 🔜 | — |
@@ -34,6 +34,11 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 
 A certidão do TRT2 vem do portal como página: o Atesta confere o documento pesquisado e gera o PDF com o
 texto integral e o código de verificação. Ela não inclui processos físicos nem arquivados definitivamente.
+
+O sistema de processos físicos do TRT2 não atende programas. Por isso, a tela do pedido abre o site do
+tribunal com os dados preenchidos, e o PDF oficial baixa no aparelho do advogado. Ele não vai no e-mail, que
+só traz o link para emitir; as outras certidões não esperam por essa etapa. O nome digitado vai direto do
+navegador ao tribunal: o Atesta não o recebe.
 
 Os conectores são desenvolvidos **um por vez**, sempre pelo caminho que exige menos interação.
 
@@ -78,6 +83,7 @@ internal/dominio             CPF/CNPJ, consultado, pedido, certidão, advogado
 internal/aplicacao           casos de uso e portas
 internal/conectores/tst      conector da CNDT
 internal/conectores/trt2     conector das ações trabalhistas do TRT2 (PJe)
+internal/conectores/trt2fisico  processos físicos do TRT2, emitidos pelo advogado no site do tribunal
 internal/conectores/pdf      PDF de texto, para portais que devolvem a certidão como página
 internal/infra               AWS, memória, e-mail MIME, adaptador Lambda
 internal/web                 páginas, CSS e JS sem framework
@@ -117,6 +123,7 @@ make verificar          # tudo que roda antes de cada push
 | `ATESTA_SSM_PREFIXO` | — | Lê os parâmetros acima do SSM (produção) |
 | `ATESTA_TST_URL` | portal oficial | Base do portal da CNDT |
 | `ATESTA_TRT2_URL` | portal oficial | Base do portal de certidões do TRT2 |
+| `ATESTA_TRT2_FISICO_URL` | portal oficial | Base do site de processos físicos do TRT2 |
 | `ATESTA_NIVEL_LOG` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` |
 | `ATESTA_ADVOGADOS_DEV` | — | Só em dev: e-mails (separados por vírgula) cadastrados ao subir |
 

@@ -26,11 +26,13 @@ flowchart TB
 
   subgraph ext["THIRD PARTIES"]
     tst["Portals with captcha<br/>(TST and TRT2)"]
+    fisico["TRT2 site<br/>(paper cases)"]
     outros["Other portals<br/>(next connectors)"]
     caixa(["Lawyer's<br/>mailbox"])
   end
 
   adv -->|HTTPS| cdn
+  adv -->|issues directly, PDF on the device| fisico
   cdn -->|HTTPS + secret header| web
   web --> db
   web -->|issued PDF| s3
@@ -127,6 +129,7 @@ reachable from the internet at all (*network*), or reachable only with credentia
 |---|---|---|
 | CNDT portal (TST) | Web Lambda | Public API without sign-in; needs a captcha solved by the lawyer |
 | TRT2 certificate portal (PJe) | Web Lambda | Public API without sign-in; needs a captcha solved by the lawyer. Returns a web page, and Atesta generates the PDF |
+| TRT2 site (paper cases) | The lawyer's browser | Refuses programs: Atesta only builds the form with the document number. The name and the PDF never go through our servers, and the e-mail only carries the link |
 | Lawyer's mailbox | SES | Delivers the sign-in link and the certificates |
 | Domain DNS provider | Operator (by hand) | Records for the domain, the certificate and email |
 | GitHub Actions | Operator | CI, deploy with approval and publishing this site |

@@ -27,10 +27,12 @@ flowchart TB
   subgraph ext["TERCEIROS"]
     tst["Portais com captcha<br/>(TST e TRT2)"]
     outros["Outros portais<br/>(próximos conectores)"]
+    fisico["Site do TRT2<br/>(processos físicos)"]
     caixa(["Caixa de e-mail<br/>do advogado"])
   end
 
   adv -->|HTTPS| cdn
+  adv -->|emite direto, PDF no aparelho| fisico
   cdn -->|HTTPS + cabeçalho secreto| web
   web --> db
   web -->|PDF emitido| s3
@@ -128,6 +130,7 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 |---|---|---|
 | Portal da CNDT (TST) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado |
 | Portal de certidões do TRT2 (PJe) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado. Devolve uma página, e o Atesta gera o PDF |
+| Site do TRT2 (processos físicos) | Navegador do advogado | Recusa programas: o Atesta só monta o formulário com o documento. O nome e o PDF não passam pelos nossos servidores, e o e-mail traz só o link |
 | Caixa de e-mail do advogado | SES | Entrega do link de acesso e das certidões |
 | Provedor de DNS do domínio | Operador (à mão) | Registros do domínio, do certificado e do e-mail |
 | GitHub Actions | Operador | CI, deploy com aprovação e publicação deste site |

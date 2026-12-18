@@ -18,7 +18,8 @@ What is here is what the code and the account configuration prove.
 ## Page protection
 
 - **Forms:** protection against forged cross-site requests (CSRF), based on the request's origin.
-- **Headers:** HSTS, a strict content policy (CSP: only the site's own resources), no framing, and
+- **Headers:** HSTS, a strict content policy (CSP: only the site's own resources; forms only to the site
+  itself and to the court where the lawyer issues directly), no framing, and
   `Referrer-Policy: no-referrer` so the sign-in link does not leak to other sites.
 - **Single entry point:** the app rejects requests without the secret header that only CloudFront
   sends; the function's direct address serves no pages.
@@ -44,6 +45,7 @@ What is here is what the code and the account configuration prove.
 | Sign-in link (*hash*) | DynamoDB | 15 minutes (expires on its own) |
 | Session (*hash*) | DynamoDB | 30 days (expires on its own) |
 | CPF/CNPJ checked and request status | DynamoDB | 30 days (expires on its own) |
+| Name of the person checked (TRT2 paper cases) | Not received: it goes from the browser straight to the court | — |
 | Certificate PDFs | S3 | Deleted right after sending; a bucket rule deletes anything left after 3 days |
 | Request queue | SQS | At most 1 day |
 | Technical logs | CloudWatch | 30 days; the logged events do not include CPF/CNPJ or email |

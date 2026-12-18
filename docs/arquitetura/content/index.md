@@ -2,8 +2,10 @@
 
 O Atesta é um serviço web para advogados. O advogado informa o CPF ou CNPJ de quem quer consultar, e o
 Atesta emite as certidões nos portais dos tribunais e órgãos públicos (os *conectores*) e entrega todas
-em um único e-mail, com os PDFs anexados. Hoje há dois conectores: a Certidão Negativa de Débitos
-Trabalhistas (CNDT), do TST, e a certidão de ações trabalhistas eletrônicas do TRT da 2ª Região. O cadastro é fechado: as contas são criadas pelo operador.
+em um único e-mail, com os PDFs anexados. Hoje há três conectores: a Certidão Negativa de Débitos
+Trabalhistas (CNDT), do TST, e as certidões de ações trabalhistas do TRT da 2ª Região, de processos
+eletrônicos e de processos físicos. A de processos físicos é a exceção: o advogado a emite no site do
+tribunal, com os dados preenchidos pelo Atesta, e o PDF não passa pelo e-mail. O cadastro é fechado: as contas são criadas pelo operador.
 
 ## Em resumo
 
