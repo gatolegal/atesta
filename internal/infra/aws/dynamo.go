@@ -101,11 +101,12 @@ type advogadoDTO struct {
 	ID         string    `json:"id"`
 	Email      string    `json:"email"`
 	Conectores []string  `json:"conectores"`
+	Vistos     []string  `json:"vistos,omitempty"`
 	CriadoEm   time.Time `json:"criadoEm"`
 }
 
 func itemAdvogado(a advogado.Advogado) (map[string]av, error) {
-	dados, err := json.Marshal(advogadoDTO{a.ID, a.Email, a.ConectoresAtivos, a.CriadoEm})
+	dados, err := json.Marshal(advogadoDTO{a.ID, a.Email, a.ConectoresAtivos, a.ConectoresVistos, a.CriadoEm})
 	if err != nil {
 		return nil, err
 	}
@@ -126,7 +127,7 @@ func lerAdvogado(item map[string]av) (advogado.Advogado, error) {
 			return advogado.Advogado{}, fmt.Errorf("advogado %s com versão corrompida: %w", dto.ID, err)
 		}
 	}
-	return advogado.Advogado{Versao: versao, ID: dto.ID, Email: dto.Email, ConectoresAtivos: dto.Conectores, CriadoEm: dto.CriadoEm}, nil
+	return advogado.Advogado{Versao: versao, ID: dto.ID, Email: dto.Email, ConectoresAtivos: dto.Conectores, ConectoresVistos: dto.Vistos, CriadoEm: dto.CriadoEm}, nil
 }
 
 func (d *Dynamo) BuscarPorID(ctx context.Context, id string) (advogado.Advogado, error) {

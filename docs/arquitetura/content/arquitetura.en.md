@@ -119,7 +119,7 @@ reachable from the internet at all (*network*), or reachable only with credentia
 | `/entrar` | Yes | Ask for a sign-in link (same answer for any email, rate limited per email and per IP) |
 | `/entrar/confirmar` | Yes | Link page; only clicking **Entrar** (POST) uses up the link |
 | `/estaticos/*`, `/saude` | Yes | CSS, JS, images; health check. The file version is part of the path: the current one is cached for a year, any other is served uncached |
-| `/emitir`, `/pedidos`, `/conectores`, `/guia` | No | The lawyer's work; each lawyer sees only their own requests |
+| `/emitir`, `/pedidos`, `/conectores`, `/conectores/novidades`, `/guia` | No | The lawyer's work; each lawyer sees only their own requests |
 
 ## External dependencies
 

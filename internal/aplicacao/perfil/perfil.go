@@ -46,6 +46,7 @@ func (s *Servico) ConfigurarConectores(ctx context.Context, adv advogado.Advogad
 	}
 	return s.alterar(ctx, adv, func(a *advogado.Advogado) {
 		a.DefinirConectores(codigos)
+		a.MarcarVistos(s.Catalogo.Codigos()) // a tela mostra todos
 	})
 }
 
@@ -66,4 +67,35 @@ func (s *Servico) alterar(ctx context.Context, adv advogado.Advogado, mudar func
 			return adv, err
 		}
 	}
+}
+
+// Novidades lista os conectores que o advogado ainda não conhece. Sem nenhum
+// conector ativo não há novidade: o guia já apresenta todos.
+func (s *Servico) Novidades(adv advogado.Advogado) []aplicacao.Conector {
+	if len(s.Catalogo.Ativos(adv.ConectoresAtivos)) == 0 {
+		return nil
+	}
+	var novos []aplicacao.Conector
+	for _, c := range s.Catalogo.Listar() {
+		if !adv.Conhece(c.Codigo()) {
+			novos = append(novos, c)
+		}
+	}
+	return novos
+}
+
+// DispensarNovidades encerra o aviso dos conectores apresentados. Código fora
+// do catálogo é ignorado.
+func (s *Servico) DispensarNovidades(ctx context.Context, adv advogado.Advogado, codigos []string) error {
+	var vistos []string
+	for _, codigo := range codigos {
+		if _, ok := s.Catalogo.Buscar(codigo); ok {
+			vistos = append(vistos, codigo)
+		}
+	}
+	if len(vistos) == 0 {
+		return nil
+	}
+	_, err := s.alterar(ctx, adv, func(a *advogado.Advogado) { a.MarcarVistos(vistos) })
+	return err
 }

@@ -85,6 +85,7 @@ func (s *Servidor) Rotas() (http.Handler, error) {
 	mux.Handle("GET /guia", s.autenticado(s.guia))
 	mux.Handle("GET /conectores", s.autenticado(s.formularioConectores))
 	mux.Handle("POST /conectores", s.autenticado(s.salvarConectores))
+	mux.Handle("POST /conectores/novidades", s.autenticado(s.dispensarNovidades))
 
 	protecaoCSRF := http.NewCrossOriginProtection()
 	if err := protecaoCSRF.AddTrustedOrigin(s.URLBase); err != nil {
@@ -271,7 +272,7 @@ func (s *Servidor) telaDesafio(d aplicacao.Desafio, comAudio bool) desafioTela {
 func (s *Servidor) dadosEmitir(adv advogado.Advogado, documentoDigitado, erro string) dados {
 	return dados{
 		"Titulo": "Emitir certidões", "Advogado": adv, "Conectores": s.Catalogo.Ativos(adv.ConectoresAtivos),
-		"Documento": documentoDigitado, "Erro": erro,
+		"Documento": documentoDigitado, "Erro": erro, "Novidades": s.Perfil.Novidades(adv),
 	}
 }
 
@@ -479,6 +480,29 @@ func (s *Servidor) salvarConectores(w http.ResponseWriter, r *http.Request, adv 
 		return
 	}
 	s.renderizar(w, r, http.StatusOK, "conectores", s.dadosConectores(adv, true))
+}
+
+// dispensarNovidades encerra o aviso de conector novo, qualquer que seja a
+// escolha, e leva à configuração ou de volta à emissão.
+func (s *Servidor) dispensarNovidades(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
+	if !s.lerFormulario(w, r) {
+		return
+	}
+	novos := r.PostForm["conector"]
+	if err := s.Perfil.DispensarNovidades(r.Context(), adv, novos); err != nil {
+		s.erroInterno(w, r, err)
+		return
+	}
+	destino := "/emitir"
+	if r.PostFormValue("acao") == "ver" {
+		destino = "/conectores"
+		if len(novos) > 0 {
+			if c, ok := s.Catalogo.Buscar(novos[0]); ok {
+				destino += "#conector-" + c.Codigo() // destaca o conector novo
+			}
+		}
+	}
+	http.Redirect(w, r, destino, http.StatusSeeOther) // #nosec G710 -- caminho fixo + código conferido no catálogo
 }
 
 // guia explica como configurar e usar o primeiro conector.

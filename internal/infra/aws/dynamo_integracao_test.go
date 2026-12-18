@@ -95,10 +95,12 @@ func TestAdvogado_ContaUnicaPorEmailMesmoEmCorrida(t *testing.T) {
 		t.Fatalf("BuscarPorEmail = %+v, %v", a, err)
 	}
 	a.DefinirConectores(nil)
+	a.MarcarVistos([]string{"trt2-pje"})
 	if err := d.Atualizar(ctx, a); err != nil {
 		t.Fatal(err)
 	}
-	if a, err = d.BuscarPorID(ctx, a.ID); err != nil || len(a.ConectoresAtivos) != 0 {
+	// Risco: o aviso de conector novo voltar a cada acesso por não ter sido gravado.
+	if a, err = d.BuscarPorID(ctx, a.ID); err != nil || len(a.ConectoresAtivos) != 0 || !a.Conhece("trt2-pje") {
 		t.Fatalf("depois de atualizar = %+v, %v", a, err)
 	}
 	// Risco: uma gravação com a conta desatualizada desfazer a mais recente.

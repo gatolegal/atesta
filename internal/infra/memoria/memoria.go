@@ -92,6 +92,7 @@ func (b *Banco) Atualizar(_ context.Context, a advogado.Advogado) error {
 
 func copiarAdvogado(a advogado.Advogado) advogado.Advogado {
 	a.ConectoresAtivos = slices.Clone(a.ConectoresAtivos)
+	a.ConectoresVistos = slices.Clone(a.ConectoresVistos)
 	return a
 }
 

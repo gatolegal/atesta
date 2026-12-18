@@ -120,7 +120,7 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 | `/entrar` | Sim | Pedir o link de acesso (mesma resposta para qualquer e-mail, com limite por e-mail e por IP) |
 | `/entrar/confirmar` | Sim | Página do link; só o clique em **Entrar** (POST) consome o link |
 | `/estaticos/*`, `/saude` | Sim | CSS, JS, imagens; verificação de saúde. A versão dos arquivos vai no caminho: a atual fica em cache por um ano, e outra versão é servida sem cache |
-| `/emitir`, `/pedidos`, `/conectores`, `/guia` | Não | Uso do advogado; cada um só vê os próprios pedidos |
+| `/emitir`, `/pedidos`, `/conectores`, `/conectores/novidades`, `/guia` | Não | Uso do advogado; cada um só vê os próprios pedidos |
 
 ## Dependências externas
 

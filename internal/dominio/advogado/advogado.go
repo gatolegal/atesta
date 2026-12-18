@@ -17,6 +17,7 @@ type Advogado struct {
 	ID               string
 	Email            string
 	ConectoresAtivos []string
+	ConectoresVistos []string // já apresentados ao advogado, ativos ou não
 	CriadoEm         time.Time
 	Versao           int // trava otimista no repositório
 }
@@ -47,7 +48,22 @@ func NormalizarEmail(email string) (string, error) {
 
 // DefinirConectores substitui a seleção (sem duplicados, ordem estável).
 func (a *Advogado) DefinirConectores(codigos []string) {
+	a.ConectoresAtivos = normalizar(codigos)
+}
+
+// MarcarVistos registra os conectores já apresentados: não são mais novidade.
+func (a *Advogado) MarcarVistos(codigos []string) {
+	a.ConectoresVistos = normalizar(slices.Concat(a.ConectoresVistos, codigos))
+}
+
+// Conhece diz se o conector já foi apresentado ou está em uso (contas antigas
+// não têm a lista de vistos).
+func (a Advogado) Conhece(codigo string) bool {
+	return slices.Contains(a.ConectoresVistos, codigo) || slices.Contains(a.ConectoresAtivos, codigo)
+}
+
+func normalizar(codigos []string) []string {
 	lista := slices.Clone(codigos)
 	slices.Sort(lista)
-	a.ConectoresAtivos = slices.Compact(lista)
+	return slices.Compact(lista)
 }

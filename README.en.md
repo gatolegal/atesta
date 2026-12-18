@@ -20,7 +20,8 @@ The code uses Portuguese names to match the Brazilian legal domain (CPF, CNPJ, c
 
 Each portal is a connector the lawyer turns on or off under **Conectores**. Accounts start with no
 connector enabled: on first access, the **guide** (also in the menu) explains how to enable and use
-the first connector and goes straight to the first issuance.
+the first connector and goes straight to the first issuance. When a new portal is released, the **Emitir**
+screen shows a notice until the lawyer chooses to configure it or carry on without it.
 
 | Portal | Certificate | Status | Lawyer interaction |
 |---|---|---|---|

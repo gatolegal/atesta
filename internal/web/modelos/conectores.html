@@ -4,7 +4,7 @@
 {{if .Salvo}}<p class="sucesso" role="status">Preferências salvas.</p>{{end}}
 <form method="post" action="/conectores" class="formulario">
   {{range .Conectores}}
-  <label class="opcao">
+  <label class="opcao" id="conector-{{.Codigo}}">
     <input type="checkbox" name="conector" value="{{.Codigo}}" {{if .Ativo}}checked{{end}}>
     <span>{{.Nome}}{{if .Captcha}} <small class="selo">pede captcha</small>{{end}}{{if .Observacao}}<small class="observacao">{{.Observacao}}</small>{{end}}</span>
   </label>

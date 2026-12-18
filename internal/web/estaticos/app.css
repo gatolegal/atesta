@@ -75,6 +75,12 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 .tags { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
 .tags li { background: #e9eef7; color: var(--marinho); border-radius: 999px; padding: .3rem .8rem; font-size: .88rem; line-height: 1.35; }
 
+.novidade { background: var(--verde-fundo); border: 1px solid #bfe3d2; border-radius: var(--raio); padding: 1rem; margin-bottom: 1rem; }
+.novidade p { margin: 0; color: #11603f; }
+.novidade ul { margin: .35rem 0 .75rem; padding-left: 1.1rem; }
+.novidade .acoes { display: flex; align-items: center; gap: 1rem; }
+.novidade .link { color: var(--marinho-2); text-decoration: underline; padding: .5rem 0; }
+
 .lista { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: .5rem; }
 .lista li { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: .75rem 1rem; display: flex; flex-direction: column; }
 .lista li a { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
@@ -87,6 +93,7 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 .opcao input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; }
 .observacao { display: block; color: var(--apoio); }
 .observacao::first-letter { text-transform: uppercase; }
+.opcao:target { background: var(--verde-fundo); box-shadow: 0 0 0 .5rem var(--verde-fundo); border-radius: 2px; }
 .selo { white-space: nowrap; background: var(--amarelo-fundo); border-radius: 999px; padding: .05rem .5rem; color: #7a5300; }
 
 @media (min-width: 48rem) {

@@ -1,6 +1,16 @@
 {{define "conteudo"}}
 <h1>Emitir certidões</h1>
 {{if .Erro}}<p class="alerta" role="alert">{{.Erro}}</p>{{end}}
+{{with .Novidades}}
+<form method="post" action="/conectores/novidades" class="novidade" aria-label="Conector novo">
+  <p><strong>{{if eq (len .) 1}}Novo conector disponível{{else}}Novos conectores disponíveis{{end}}</strong></p>
+  <ul>{{range .}}<li>{{.Nome}}<input type="hidden" name="conector" value="{{.Codigo}}"></li>{{end}}</ul>
+  <div class="acoes">
+    <button type="submit" name="acao" value="ver" class="secundario">Ver e configurar</button>
+    <button type="submit" name="acao" value="seguir" class="link">Agora não</button>
+  </div>
+</form>
+{{end}}
 {{if not .Conectores}}
   <p>Nenhum conector ativo. <a href="/guia">Veja o guia</a> para começar.</p>
 {{else}}

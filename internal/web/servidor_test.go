@@ -36,14 +36,14 @@ func novoAmbiente(t *testing.T, segredoOrigem string) *ambiente {
 	banco := memoria.NovoBanco(time.Now)
 	caixa := &memoria.Caixa{}
 	tst := &testes.ConectorFalso{Cod: "tst", ComDesafio: true}
-	cat := aplicacao.NovoCatalogo(tst)
+	cat := aplicacao.NovoCatalogo(tst, &testes.ConectorFalso{Cod: "novo"})
 	emi := &emissao.Servico{
 		Catalogo: cat, Pedidos: banco.Pedidos(), Advogados: banco, Armazenamento: banco.Arquivos(),
 		Fila: &memoria.Fila{}, Mensageiro: caixa, Limitador: banco, Agora: time.Now, NovoID: aplicacao.NovoID, Log: log, Tentativas: 1,
 	}
 	a := &ambiente{caixa: caixa, tst: tst, emi: emi}
 	for _, email := range []string{"ana@adv.br", "bia@adv.br"} { // cadastro fechado
-		adv, _ := advogado.Novo(aplicacao.NovoID(), email, cat.Codigos(), time.Now())
+		adv, _ := advogado.Novo(aplicacao.NovoID(), email, []string{"tst"}, time.Now())
 		_ = banco.Criar(context.Background(), adv)
 	}
 	nova, _ := advogado.Novo(aplicacao.NovoID(), "nova@adv.br", nil, time.Now()) // como sai de cmd/cadastrar
@@ -434,6 +434,36 @@ func TestObservacaoDoConector_VisivelNoGuiaENosConectores(t *testing.T) {
 		if _, corpo := c.get(t, caminho); !strings.Contains(corpo, "não inclui &lt;físicos&gt;.") {
 			t.Errorf("%s sem a observação", caminho)
 		}
+	}
+}
+
+// Risco: o aviso de conector novo não aparecer, ou insistir depois da escolha.
+func TestConectorNovo_AvisaAteOAdvogadoEscolher(t *testing.T) {
+	for acao, destino := range map[string]string{"ver": "/conectores#conector-novo", "seguir": "/emitir"} {
+		a := novoAmbiente(t, "")
+		c := a.cliente(t)
+		a.entrar(t, c)
+		if _, html := c.get(t, "/emitir"); !strings.Contains(html, "Novo conector disponível") || !strings.Contains(html, `value="novo"`) {
+			t.Fatalf("%s: aviso não apareceu", acao)
+		}
+		resp, _ := c.post(t, "/conectores/novidades", url.Values{"conector": {"novo"}, "acao": {acao}})
+		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != destino {
+			t.Errorf("%s: %d %q; esperado %q", acao, resp.StatusCode, resp.Header.Get("Location"), destino)
+		}
+		if _, html := c.get(t, "/emitir"); strings.Contains(html, "Novo conector disponível") || !strings.Contains(html, ">Portal tst</li>") {
+			t.Errorf("%s: aviso repetido, ou conector em uso perdido", acao)
+		}
+	}
+}
+
+// Risco: redirecionar para um destino forjado no formulário do aviso.
+func TestConectorNovo_CodigoForjadoNaoVaiParaODestino(t *testing.T) {
+	a := novoAmbiente(t, "")
+	c := a.cliente(t)
+	a.entrar(t, c)
+	resp, _ := c.post(t, "/conectores/novidades", url.Values{"conector": {"//mal.exemplo"}, "acao": {"ver"}})
+	if resp.Header.Get("Location") != "/conectores" {
+		t.Errorf("Location = %q", resp.Header.Get("Location"))
 	}
 }
 

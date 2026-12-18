@@ -18,7 +18,8 @@ anexadas**.
 
 Cada portal é um conector que o advogado liga ou desliga em **Conectores**. A conta nasce sem
 conectores ativos: no primeiro acesso, o **guia** (também no menu) explica como ativar e usar o
-primeiro conector e leva direto à primeira emissão.
+primeiro conector e leva direto à primeira emissão. Quando um portal novo é liberado, a tela **Emitir**
+avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 
 | Portal | Certidão | Situação | Interação do advogado |
 |---|---|---|---|
