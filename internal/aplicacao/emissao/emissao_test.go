@@ -484,6 +484,17 @@ func TestObservacaoDoConector_VaiNoEmail(t *testing.T) {
 	}
 }
 
+// Risco: endereço e detalhes de rede do portal vazarem para o e-mail.
+func TestPortalForaDoAr_EmailSemDetalheDeRede(t *testing.T) {
+	erro := fmt.Errorf("%w: Post \"https://interno.exemplo/api\": dial tcp 10.0.0.1:443", aplicacao.ErrPortalIndisponivel)
+	a := novoAmbiente(t, &testes.ConectorFalso{Cod: "trt", Erros: []error{erro, erro, erro}})
+	a.solicitarEProcessar(t, nil)
+	m := a.caixa.Todas()[0]
+	if !strings.Contains(m.Texto, "portal indisponível no momento") || strings.Contains(m.Texto, "interno.exemplo") || strings.Contains(m.Texto, "10.0.0.1") {
+		t.Errorf("e-mail = %q", m.Texto)
+	}
+}
+
 // Risco: se nenhum portal aceitar o documento, o pedido ficar parado esperando
 // um captcha que nunca vem, e o advogado sem resposta.
 func TestTodosRecusam_EmailSaiSoComAsFalhas(t *testing.T) {

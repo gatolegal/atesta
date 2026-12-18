@@ -218,11 +218,14 @@ func (s *Servico) registrarFalha(ctx context.Context, p *pedido.Pedido, codigo s
 	_ = p.RegistrarFalha(codigo, motivo(err))
 }
 
-// motivo traduz o erro para o advogado sem expor detalhes internos.
+// motivo traduz o erro para o advogado sem expor detalhes internos (endereço,
+// DNS, status HTTP), que ficam só no log.
 func motivo(err error) string {
 	switch {
-	case errors.Is(err, aplicacao.ErrDadosRecusados), errors.Is(err, aplicacao.ErrPortalIndisponivel):
-		return err.Error()
+	case errors.Is(err, aplicacao.ErrDadosRecusados):
+		return err.Error() // traz a explicação do portal
+	case errors.Is(err, aplicacao.ErrPortalIndisponivel):
+		return aplicacao.ErrPortalIndisponivel.Error()
 	case errors.Is(err, aplicacao.ErrDesafioInvalido):
 		return "o portal exige captcha; emita novamente pela tela do Atesta"
 	default:
