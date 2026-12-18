@@ -27,6 +27,7 @@ type ambiente struct {
 	srv   *httptest.Server
 	caixa *memoria.Caixa
 	tst   *testes.ConectorFalso
+	emi   *emissao.Servico
 }
 
 func novoAmbiente(t *testing.T, segredoOrigem string) *ambiente {
@@ -40,7 +41,7 @@ func novoAmbiente(t *testing.T, segredoOrigem string) *ambiente {
 		Catalogo: cat, Pedidos: banco.Pedidos(), Advogados: banco, Armazenamento: banco.Arquivos(),
 		Fila: &memoria.Fila{}, Mensageiro: caixa, Limitador: banco, Agora: time.Now, NovoID: aplicacao.NovoID, Log: log, Tentativas: 1,
 	}
-	a := &ambiente{caixa: caixa, tst: tst}
+	a := &ambiente{caixa: caixa, tst: tst, emi: emi}
 	for _, email := range []string{"ana@adv.br", "bia@adv.br"} { // cadastro fechado
 		adv, _ := advogado.Novo(aplicacao.NovoID(), email, cat.Codigos(), time.Now())
 		_ = banco.Criar(context.Background(), adv)
@@ -132,27 +133,119 @@ func TestFluxoCompleto_LoginEmissaoComCaptcha(t *testing.T) {
 	c := a.cliente(t)
 	a.entrar(t, c)
 
-	resp, html := c.get(t, "/emitir")
-	if resp.StatusCode != 200 || !strings.Contains(html, `name="token-tst" value="tok-tst"`) {
-		t.Fatalf("tela de emissão sem captcha: %d", resp.StatusCode)
+	caminho := a.pedir(t, c)
+	resp, html := c.get(t, caminho+"/captchas")
+	if resp.StatusCode != 200 || !strings.Contains(html, `name="token" value="tok-tst"`) {
+		t.Fatalf("tela de captcha incompleta: %d", resp.StatusCode)
 	}
-	resp, _ = c.post(t, "/emitir", url.Values{"documento": {"529.982.247-25"}, "token-tst": {"tok-tst"}, "resposta-tst": {"abc123"}})
-	if resp.StatusCode != http.StatusSeeOther || !strings.HasPrefix(resp.Header.Get("Location"), "/pedidos/") {
-		t.Fatalf("emissão: %d %s", resp.StatusCode, resp.Header.Get("Location"))
+	_, html = c.get(t, caminho)
+	if !strings.Contains(html, caminho+"/captchas") || strings.Contains(html, `http-equiv="refresh"`) {
+		t.Error("pedido com captcha pendente deve oferecer continuar, sem recarregar sozinho")
+	}
+	resp, _ = c.post(t, caminho+"/captchas", url.Values{"codigo": {"tst"}, "token": {"tok-tst"}, "resposta": {"abc123"}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != caminho+"/captchas" {
+		t.Fatalf("captcha: %d %s", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	resp, _ = c.get(t, caminho+"/captchas")
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != caminho {
+		t.Fatalf("fim da fila: %d %s; esperado ir para o pedido", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	if r := a.tst.Respostas(); len(r) != 1 || r[0].Resposta != "abc123" || r[0].Token != "tok-tst" {
 		t.Errorf("captcha não chegou ao conector: %+v", r)
 	}
-	_, html = c.get(t, resp.Header.Get("Location"))
+	_, html = c.get(t, caminho)
 	if !strings.Contains(html, "529********-25") || strings.Contains(html, "529.982.247-25") {
 		t.Error("tela do pedido deve mostrar o documento mascarado")
+	}
+}
+
+// pedir cria um pedido e devolve o caminho dele.
+func (a *ambiente) pedir(t *testing.T, c *cliente) string {
+	t.Helper()
+	resp, _ := c.post(t, "/emitir", url.Values{"documento": {"529.982.247-25"}})
+	caminho := resp.Header.Get("Location")
+	if resp.StatusCode != http.StatusSeeOther || !strings.HasPrefix(caminho, "/pedidos/") {
+		t.Fatalf("pedido: %d %s", resp.StatusCode, caminho)
+	}
+	return strings.TrimSuffix(caminho, "/captchas")
+}
+
+// Risco: captcha errado levar a uma tela sem saída, ou pular não funcionar.
+func TestCaptcha_ErradoMostraOutroEPularSegue(t *testing.T) {
+	a := novoAmbiente(t, "")
+	a.tst.Erros = []error{aplicacao.ErrDesafioInvalido}
+	c := a.cliente(t)
+	a.entrar(t, c)
+	caminho := a.pedir(t, c)
+	resp, html := c.post(t, caminho+"/captchas", url.Values{"codigo": {"tst"}, "token": {"t"}, "resposta": {"errado"}})
+	if resp.StatusCode != http.StatusUnprocessableEntity || !strings.Contains(html, "não conferem") || !strings.Contains(html, `name="token" value="tok-tst"`) {
+		t.Errorf("captcha errado: %d; esperado 422 com nova imagem", resp.StatusCode)
+	}
+	resp, _ = c.post(t, caminho+"/captchas/pular", url.Values{"codigo": {"tst"}})
+	if resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("pular: %d", resp.StatusCode)
+	}
+	if _, html = c.get(t, caminho); !strings.Contains(html, "Pulada") {
+		t.Error("pedido deveria mostrar a certidão como pulada")
+	}
+}
+
+// Risco: pedido que nunca será enviado aparecer como "em andamento", e o
+// advogado ficar esperando um e-mail que não vem.
+func TestPedidoParadoNoCaptcha_ListaEDetalheConcordam(t *testing.T) {
+	a := novoAmbiente(t, "")
+	c := a.cliente(t)
+	a.entrar(t, c)
+	caminho := a.pedir(t, c)
+	if _, html := c.get(t, "/pedidos"); !strings.Contains(html, "falta verificação") {
+		t.Error("lista deveria avisar que falta verificação")
+	}
+	a.emi.Agora = func() time.Time { return time.Now().Add(emissao.PrazoCaptcha + time.Minute) }
+	if _, html := c.get(t, "/pedidos"); !strings.Contains(html, "expirado") || strings.Contains(html, "em andamento") {
+		t.Error("lista deveria mostrar o pedido como expirado")
+	}
+	if _, html := c.get(t, caminho); !strings.Contains(html, "Pedido expirado") {
+		t.Error("detalhe deveria mostrar o pedido como expirado")
+	}
+	if resp, _ := c.get(t, caminho+"/captchas"); resp.StatusCode != http.StatusGone {
+		t.Errorf("captcha de pedido expirado: %d; esperado 410", resp.StatusCode)
+	}
+}
+
+// Risco: portal fora do ar deixar o advogado preso em um formulário sem imagem.
+func TestPortalForaDoAr_OfereceTentarOuPular(t *testing.T) {
+	a := novoAmbiente(t, "")
+	a.tst.ErroDesafio = aplicacao.ErrPortalIndisponivel
+	c := a.cliente(t)
+	a.entrar(t, c)
+	resp, html := c.get(t, a.pedir(t, c)+"/captchas")
+	if resp.StatusCode != http.StatusOK || !strings.Contains(html, "Tentar de novo") || !strings.Contains(html, "Pular esta certidão") {
+		t.Errorf("portal fora do ar: %d; esperado as opções de tentar e pular", resp.StatusCode)
+	}
+	if strings.Contains(html, `name="resposta"`) {
+		t.Error("sem imagem não pode haver campo de resposta")
+	}
+}
+
+// Risco: limite atingido devolver uma tela sem explicação.
+func TestLimiteDoPortal_ExplicaAoAdvogado(t *testing.T) {
+	a := novoAmbiente(t, "")
+	c := a.cliente(t)
+	a.entrar(t, c)
+	caminho := a.pedir(t, c)
+	for range emissao.LimiteChamadasPortais {
+		c.get(t, "/desafios/tst")
+	}
+	resp, html := c.post(t, caminho+"/captchas", url.Values{"codigo": {"tst"}, "token": {"t"}, "resposta": {"abc123"}})
+	if resp.StatusCode != http.StatusTooManyRequests || strings.Count(html, "Muitas consultas") != 1 || !strings.Contains(html, "Pular esta certidão") {
+		t.Errorf("limite: %d; esperado 429 com um aviso e a opção de pular", resp.StatusCode)
 	}
 }
 
 func TestPaginasProtegidas_RedirecionamParaLogin(t *testing.T) {
 	a := novoAmbiente(t, "")
 	c := a.cliente(t)
-	for _, caminho := range []string{"/emitir", "/pedidos", "/conectores", "/pedidos/x", "/desafios/tst"} {
+	for _, caminho := range []string{"/emitir", "/pedidos", "/conectores", "/pedidos/x", "/pedidos/x/captchas", "/desafios/tst"} {
 		resp, _ := c.get(t, caminho)
 		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/entrar" {
 			t.Errorf("GET %s sem sessão = %d %s", caminho, resp.StatusCode, resp.Header.Get("Location"))
@@ -204,7 +297,7 @@ func TestXSS_EntradaEscapada(t *testing.T) {
 		t.Error("e-mail refletido sem escape")
 	}
 	a.entrar(t, c)
-	_, html = c.post(t, "/emitir", url.Values{"documento": {`<img src=x onerror=alert(1)>`}, "token-tst": {"t"}, "resposta-tst": {"r"}})
+	_, html = c.post(t, "/emitir", url.Values{"documento": {`<img src=x onerror=alert(1)>`}})
 	if strings.Contains(html, "<img src=x") {
 		t.Error("documento refletido sem escape")
 	}
@@ -215,8 +308,7 @@ func TestPedidoDeOutroAdvogado_404(t *testing.T) {
 	a := novoAmbiente(t, "")
 	dono := a.cliente(t)
 	a.entrar(t, dono)
-	resp, _ := dono.post(t, "/emitir", url.Values{"documento": {"529.982.247-25"}, "token-tst": {"t"}, "resposta-tst": {"r"}})
-	caminho := resp.Header.Get("Location")
+	caminho := a.pedir(t, dono)
 
 	intruso := a.cliente(t)
 	intruso.post(t, "/entrar", url.Values{"email": {"bia@adv.br"}})
@@ -227,6 +319,14 @@ func TestPedidoDeOutroAdvogado_404(t *testing.T) {
 	resp, html := intruso.get(t, caminho)
 	if resp.StatusCode != http.StatusNotFound || strings.Contains(html, "529") {
 		t.Errorf("intruso viu o pedido: %d", resp.StatusCode)
+	}
+	if resp, _ = intruso.get(t, caminho+"/captchas"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("intruso abriu os captchas do pedido: %d", resp.StatusCode)
+	}
+	for _, acao := range []string{"/captchas", "/captchas/pular"} {
+		if resp, _ = intruso.post(t, caminho+acao, url.Values{"codigo": {"tst"}, "token": {"t"}, "resposta": {"r"}}); resp.StatusCode != http.StatusNotFound {
+			t.Errorf("intruso mexeu no pedido (%s): %d", acao, resp.StatusCode)
+		}
 	}
 }
 
@@ -309,8 +409,8 @@ func TestPrimeiroAcesso_GuiaLevaAPrimeiraEmissao(t *testing.T) {
 		t.Fatalf("ativar pelo guia deveria seguir para a emissão: %d %s", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	_, html = c.get(t, "/emitir")
-	if !strings.Contains(html, `name="token-tst"`) {
-		t.Error("depois do guia, a tela de emissão deveria trazer o captcha do conector ativado")
+	if !strings.Contains(html, `name="documento"`) || !strings.Contains(html, "Portal tst") {
+		t.Error("depois do guia, a tela de emissão deveria trazer o portal ativado")
 	}
 	_, html = c.get(t, "/guia")
 	if !strings.Contains(html, "Guia do Atesta") {

@@ -25,6 +25,7 @@ const (
 	Pendente Situacao = "pendente"
 	Emitida  Situacao = "emitida"
 	Falhou   Situacao = "falhou"
+	Pulada   Situacao = "pulada" // o advogado preferiu não responder o captcha
 )
 
 // Emissao é o resultado de um conector dentro do pedido.
@@ -82,6 +83,16 @@ func (p *Pedido) RegistrarFalha(conector, motivo string) error {
 	return nil
 }
 
+// RegistrarPulada encerra a emissão que o advogado deixou de fora.
+func (p *Pedido) RegistrarPulada(conector string) error {
+	e, err := p.pendente(conector)
+	if err != nil {
+		return err
+	}
+	e.Situacao = Pulada
+	return nil
+}
+
 // Pendentes lista os conectores que ainda não responderam.
 func (p *Pedido) Pendentes() []string {
 	var codigos []string
@@ -93,7 +104,7 @@ func (p *Pedido) Pendentes() []string {
 	return codigos
 }
 
-// Concluido indica que todos os conectores responderam (com sucesso ou falha).
+// Concluido indica que todos os conectores responderam (ou foram pulados).
 func (p *Pedido) Concluido() bool { return len(p.Pendentes()) == 0 }
 
 // MarcarEnviado registra o envio do e-mail consolidado (uma única vez).

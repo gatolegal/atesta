@@ -93,3 +93,17 @@ func TestPertenceA(t *testing.T) {
 		t.Error("PertenceA deve aceitar só o dono do pedido")
 	}
 }
+
+// Risco: certidão pulada pelo advogado travar o envio ou contar como falha.
+func TestPulada_EncerraSemFalha(t *testing.T) {
+	p := novoPedido(t, "a")
+	if err := p.RegistrarPulada("a"); err != nil {
+		t.Fatal(err)
+	}
+	if !p.Concluido() || p.Emissoes[0].Situacao != pedido.Pulada {
+		t.Errorf("emissão = %+v; esperado encerrada como pulada", p.Emissoes[0])
+	}
+	if err := p.RegistrarEmissao("a", "k"); !errors.Is(err, pedido.ErrEmissaoEncerrada) {
+		t.Errorf("emitir depois de pular: erro = %v; esperado ErrEmissaoEncerrada", err)
+	}
+}

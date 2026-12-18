@@ -1,9 +1,9 @@
 // Package emissao orquestra a emissão de certidões nos conectores ativos do
 // advogado e o envio consolidado por e-mail.
 //
-// Fluxo: Preparar (busca captchas) → Solicitar (emite na hora os conectores
-// com captcha, grava o pedido e publica na fila) → Processar (trabalhador
-// assíncrono: emite os demais em paralelo e envia um único e-mail).
+// Fluxo: Solicitar (grava o pedido) → um captcha por vez (captcha.go: emite na
+// hora e grava cada resultado) → fila → Processar (trabalhador assíncrono:
+// emite os conectores sem captcha em paralelo e envia um único e-mail).
 package emissao
 
 import (
@@ -34,18 +34,11 @@ var (
 )
 
 const (
-	LimiteChamadasPortais = 60 // por advogado
+	// Por advogado em cada portal. Uma certidão gasta 2 (buscar o captcha e
+	// emitir): cabem 30 por hora, menos as trocas de imagem e os erros.
+	LimiteChamadasPortais = 60
 	JanelaChamadasPortais = time.Hour
 )
-
-// ErroDesafio informa qual conector recusou o captcha, para a tela pedir de novo.
-type ErroDesafio struct {
-	Conector string
-	Causa    error
-}
-
-func (e *ErroDesafio) Error() string { return fmt.Sprintf("%s: %v", e.Conector, e.Causa) }
-func (e *ErroDesafio) Unwrap() error { return aplicacao.ErrDesafioInvalido }
 
 // Servico reúne as dependências da emissão.
 type Servico struct {
@@ -63,88 +56,25 @@ type Servico struct {
 	Espera        time.Duration // base do backoff exponencial
 }
 
-// Preparacao é o que a tela de emissão precisa mostrar.
-type Preparacao struct {
-	Conectores    []aplicacao.Conector
-	Desafios      []aplicacao.Desafio
-	Indisponiveis []string // conectores cujo captcha não carregou
-	Limitado      bool     // limite de consultas atingido: captchas não foram buscados
-}
-
-// permitir conta uma consulta aos portais para o advogado.
-func (s *Servico) permitir(ctx context.Context, adv advogado.Advogado) error {
-	ok, err := s.Limitador.Permitir(ctx, "portais:"+adv.ID, LimiteChamadasPortais, JanelaChamadasPortais)
+// permitir conta uma consulta do advogado a um portal.
+func (s *Servico) permitir(ctx context.Context, adv advogado.Advogado, conector string) error {
+	ok, err := s.Limitador.Permitir(ctx, "portais:"+adv.ID+":"+conector, LimiteChamadasPortais, JanelaChamadasPortais)
 	if err != nil {
 		return fmt.Errorf("limitador: %w", err)
 	}
 	if !ok {
 		// Vira métrica e alarme (infra/prod/observabilidade.tf): mostra se o
 		// limite está barrando uso legítimo e precisa subir.
-		s.Log.WarnContext(ctx, "limite de consultas aos portais atingido", "evento", "limite_portais", "advogado", adv.ID)
+		s.Log.WarnContext(ctx, "limite de consultas aos portais atingido", "evento", "limite_portais", "advogado", adv.ID, "conector", conector)
 		return ErrMuitasChamadas
 	}
 	return nil
 }
 
-// Preparar lista os conectores ativos e busca os captchas necessários.
-func (s *Servico) Preparar(ctx context.Context, adv advogado.Advogado) Preparacao {
-	var p Preparacao
-	p.Conectores = s.Catalogo.Ativos(adv.ConectoresAtivos)
-	if !s.precisaDesafio(p.Conectores) {
-		return p
-	}
-	if err := s.permitir(ctx, adv); err != nil {
-		p.Limitado = true
-		return p
-	}
-	for _, c := range p.Conectores {
-		cd, ok := c.(aplicacao.ConectorComDesafio)
-		if !ok || c.Desafio() == aplicacao.SemDesafio {
-			continue
-		}
-		d, err := cd.NovoDesafio(ctx)
-		if err != nil {
-			s.Log.WarnContext(ctx, "captcha indisponível", "conector", c.Codigo(), "erro", err)
-			p.Indisponiveis = append(p.Indisponiveis, c.Codigo())
-			continue
-		}
-		p.Desafios = append(p.Desafios, d)
-	}
-	return p
-}
-
-func (s *Servico) precisaDesafio(conectores []aplicacao.Conector) bool {
-	for _, c := range conectores {
-		if c.Desafio() != aplicacao.SemDesafio {
-			return true
-		}
-	}
-	return false
-}
-
-// NovoDesafio busca outro captcha de um conector (botão "trocar imagem").
-func (s *Servico) NovoDesafio(ctx context.Context, adv advogado.Advogado, codigo string) (aplicacao.Desafio, error) {
-	for _, c := range s.Catalogo.Ativos(adv.ConectoresAtivos) {
-		if cd, ok := c.(aplicacao.ConectorComDesafio); ok && c.Codigo() == codigo {
-			if err := s.permitir(ctx, adv); err != nil {
-				return aplicacao.Desafio{}, err
-			}
-			return cd.NovoDesafio(ctx)
-		}
-	}
-	return aplicacao.Desafio{}, aplicacao.ErrNaoEncontrado
-}
-
-// Entrada da solicitação de emissão.
-type Entrada struct {
-	Documento string
-	Respostas map[string]aplicacao.RespostaDesafio // por código de conector
-}
-
-// Solicitar emite na hora os conectores com captcha (o advogado está na tela
-// e corrige um captcha errado), grava o pedido e manda o resto para a fila.
-func (s *Servico) Solicitar(ctx context.Context, adv advogado.Advogado, e Entrada) (*pedido.Pedido, error) {
-	c, err := consultado.Novo(e.Documento)
+// Solicitar grava o pedido. Sem captcha pendente, ele já vai para a fila; com
+// captcha, só depois que o advogado responder ou pular o último.
+func (s *Servico) Solicitar(ctx context.Context, adv advogado.Advogado, documento string) (*pedido.Pedido, error) {
+	c, err := consultado.Novo(documento)
 	if err != nil {
 		return nil, err
 	}
@@ -152,7 +82,7 @@ func (s *Servico) Solicitar(ctx context.Context, adv advogado.Advogado, e Entrad
 	if len(conectores) == 0 {
 		return nil, ErrSemConectoresAtivos
 	}
-	if err := s.permitir(ctx, adv); err != nil {
+	if err := s.permitir(ctx, adv, "pedidos"); err != nil {
 		return nil, err
 	}
 	codigos := make([]string, len(conectores))
@@ -163,40 +93,8 @@ func (s *Servico) Solicitar(ctx context.Context, adv advogado.Advogado, e Entrad
 	if err != nil {
 		return nil, err
 	}
-
-	// Primeiro emite tudo em memória: se algum captcha estiver errado, nada é
-	// gravado e o advogado só redigita.
-	var emitidas []certidao.Certidao
-	for _, conector := range conectores {
-		if conector.Desafio() == aplicacao.SemDesafio {
-			continue
-		}
-		resposta, ok := e.Respostas[conector.Codigo()]
-		if !ok { // o captcha nem carregou na tela: o portal estava fora do ar
-			s.registrarFalha(ctx, p, conector.Codigo(), fmt.Errorf("%w: captcha não carregou", aplicacao.ErrPortalIndisponivel))
-			continue
-		}
-		cert, err := conector.Emitir(ctx, c, resposta)
-		switch {
-		case errors.Is(err, aplicacao.ErrDesafioInvalido):
-			return nil, &ErroDesafio{Conector: conector.Codigo(), Causa: err}
-		case err != nil:
-			s.registrarFalha(ctx, p, conector.Codigo(), err)
-		default:
-			emitidas = append(emitidas, cert)
-		}
-	}
-	for _, cert := range emitidas {
-		if err := s.guardar(ctx, p, cert); err != nil {
-			return nil, err
-		}
-	}
-
-	if err := s.Pedidos.Salvar(ctx, p); err != nil {
-		return nil, fmt.Errorf("salvar pedido: %w", err)
-	}
-	if err := s.Fila.Publicar(ctx, p.ID); err != nil {
-		return nil, fmt.Errorf("publicar pedido: %w", err)
+	if err := s.salvarEPublicar(ctx, p); err != nil {
+		return nil, err
 	}
 	s.Log.InfoContext(ctx, "pedido criado", "pedido", p.ID, "conectores", len(codigos))
 	return p, nil
@@ -423,6 +321,8 @@ func montarEmail(cat *aplicacao.Catalogo, p *pedido.Pedido, para string, anexos 
 		case pedido.Emitida:
 			emitidas++
 			fmt.Fprintf(&linhas, "  [OK]    %s (anexo)\n", nome)
+		case pedido.Pulada:
+			fmt.Fprintf(&linhas, "  [PULADA] %s: você preferiu não emitir\n", nome)
 		default:
 			falhas++
 			fmt.Fprintf(&linhas, "  [FALHA] %s: %s\n", nome, e.Motivo)

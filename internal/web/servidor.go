@@ -70,6 +70,9 @@ func (s *Servidor) Rotas() (http.Handler, error) {
 	mux.Handle("GET /desafios/{codigo}", s.autenticado(s.novoDesafio))
 	mux.Handle("GET /pedidos", s.autenticado(s.listarPedidos))
 	mux.Handle("GET /pedidos/{id}", s.autenticado(s.verPedido))
+	mux.Handle("GET /pedidos/{id}/captchas", s.autenticado(s.verCaptcha))
+	mux.Handle("POST /pedidos/{id}/captchas", s.autenticado(s.responderCaptcha))
+	mux.Handle("POST /pedidos/{id}/captchas/pular", s.autenticado(s.pularCaptcha))
 	mux.Handle("GET /guia", s.autenticado(s.guia))
 	mux.Handle("GET /conectores", s.autenticado(s.formularioConectores))
 	mux.Handle("POST /conectores", s.autenticado(s.salvarConectores))
@@ -225,15 +228,9 @@ func (s *Servidor) telaDesafio(d aplicacao.Desafio, comAudio bool) desafioTela {
 	return t
 }
 
-func (s *Servidor) dadosEmitir(r *http.Request, adv advogado.Advogado, documentoDigitado, erro string) dados {
-	prep := s.Emissao.Preparar(r.Context(), adv)
-	desafios := make([]desafioTela, len(prep.Desafios))
-	for i, d := range prep.Desafios {
-		desafios[i] = s.telaDesafio(d, false)
-	}
+func (s *Servidor) dadosEmitir(adv advogado.Advogado, documentoDigitado, erro string) dados {
 	return dados{
-		"Titulo": "Emitir certidões", "Advogado": adv, "Conectores": prep.Conectores,
-		"Desafios": desafios, "Indisponiveis": s.nomes(prep.Indisponiveis), "Limitado": prep.Limitado,
+		"Titulo": "Emitir certidões", "Advogado": adv, "Conectores": s.Catalogo.Ativos(adv.ConectoresAtivos),
 		"Documento": documentoDigitado, "Erro": erro,
 	}
 }
@@ -245,7 +242,7 @@ func (s *Servidor) formularioEmitir(w http.ResponseWriter, r *http.Request, adv 
 		s.guia(w, r, adv)
 		return
 	}
-	s.renderizar(w, r, http.StatusOK, "emitir", s.dadosEmitir(r, adv, "", ""))
+	s.renderizar(w, r, http.StatusOK, "emitir", s.dadosEmitir(adv, "", ""))
 }
 
 func (s *Servidor) emitir(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
@@ -253,31 +250,97 @@ func (s *Servidor) emitir(w http.ResponseWriter, r *http.Request, adv advogado.A
 		return
 	}
 	doc := r.PostFormValue("documento")
-	respostas := map[string]aplicacao.RespostaDesafio{}
-	for _, c := range s.Catalogo.Ativos(adv.ConectoresAtivos) {
-		if token := r.PostFormValue("token-" + c.Codigo()); token != "" {
-			respostas[c.Codigo()] = aplicacao.RespostaDesafio{Token: token, Resposta: r.PostFormValue("resposta-" + c.Codigo())}
-		}
-	}
-
-	p, err := s.Emissao.Solicitar(r.Context(), adv, emissao.Entrada{Documento: doc, Respostas: respostas})
-	var erroDesafio *emissao.ErroDesafio
+	p, err := s.Emissao.Solicitar(r.Context(), adv, doc)
 	switch {
 	case errors.Is(err, documento.ErrInvalido):
-		s.renderizar(w, r, http.StatusUnprocessableEntity, "emitir", s.dadosEmitir(r, adv, doc, "CPF ou CNPJ inválido. Confira os números."))
-	case errors.As(err, &erroDesafio):
-		msg := "Os caracteres não conferem ou o tempo expirou. Digite os da nova imagem."
-		s.renderizar(w, r, http.StatusUnprocessableEntity, "emitir", s.dadosEmitir(r, adv, doc, msg))
+		s.renderizar(w, r, http.StatusUnprocessableEntity, "emitir", s.dadosEmitir(adv, doc, "CPF ou CNPJ inválido. Confira os números."))
 	case errors.Is(err, emissao.ErrSemConectoresAtivos):
 		http.Redirect(w, r, "/guia", http.StatusSeeOther)
 	case errors.Is(err, emissao.ErrMuitasChamadas):
-		s.renderizar(w, r, http.StatusTooManyRequests, "emitir", s.dadosEmitir(r, adv, doc, "Muitas consultas na última hora. Aguarde alguns minutos."))
+		s.renderizar(w, r, http.StatusTooManyRequests, "emitir", s.dadosEmitir(adv, doc, "Muitas consultas na última hora. Aguarde alguns minutos."))
 	case err != nil:
 		s.erroInterno(w, r, err)
+	case s.Emissao.AguardaCaptcha(p):
+		s.irParaCaptchas(w, r, p.ID)
 	default:
 		// #nosec G710 -- caminho relativo fixo; o ID é gerado pelo servidor (crypto/rand), não vem do usuário.
 		http.Redirect(w, r, "/pedidos/"+p.ID, http.StatusSeeOther)
 	}
+}
+
+// --- captchas do pedido, um por tela
+
+func (s *Servidor) irParaCaptchas(w http.ResponseWriter, r *http.Request, id string) {
+	// #nosec G710 -- caminho relativo fixo; o ID é de um pedido já encontrado no banco.
+	http.Redirect(w, r, "/pedidos/"+id+"/captchas", http.StatusSeeOther)
+}
+
+func (s *Servidor) verCaptcha(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
+	s.mostrarCaptcha(w, r, adv, http.StatusOK, "")
+}
+
+// mostrarCaptcha exibe o próximo captcha ou, se não falta nenhum, o pedido.
+func (s *Servidor) mostrarCaptcha(w http.ResponseWriter, r *http.Request, adv advogado.Advogado, status int, erro string) {
+	etapa, err := s.Emissao.ProximoCaptcha(r.Context(), adv, r.PathValue("id"))
+	if err != nil {
+		s.erroCaptcha(w, r, adv, err)
+		return
+	}
+	if etapa == nil {
+		// #nosec G710 -- caminho relativo fixo; ProximoCaptcha já confirmou que o pedido existe e é do advogado.
+		http.Redirect(w, r, "/pedidos/"+r.PathValue("id"), http.StatusSeeOther)
+		return
+	}
+	s.renderizar(w, r, status, "captcha", dados{
+		"Titulo": "Verificação do portal", "Advogado": adv, "Etapa": etapa,
+		"Desafio": s.telaDesafio(etapa.Desafio, false), "Erro": erro,
+	})
+}
+
+func (s *Servidor) responderCaptcha(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
+	if !s.lerFormulario(w, r) {
+		return
+	}
+	err := s.Emissao.ResponderCaptcha(r.Context(), adv, r.PathValue("id"), r.PostFormValue("codigo"),
+		aplicacao.RespostaDesafio{Token: r.PostFormValue("token"), Resposta: r.PostFormValue("resposta")})
+	if err != nil {
+		s.erroCaptcha(w, r, adv, err)
+		return
+	}
+	s.irParaCaptchas(w, r, r.PathValue("id"))
+}
+
+func (s *Servidor) pularCaptcha(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
+	if !s.lerFormulario(w, r) {
+		return
+	}
+	if err := s.Emissao.PularCaptcha(r.Context(), adv, r.PathValue("id"), r.PostFormValue("codigo")); err != nil {
+		s.erroCaptcha(w, r, adv, err)
+		return
+	}
+	s.irParaCaptchas(w, r, r.PathValue("id"))
+}
+
+func (s *Servidor) erroCaptcha(w http.ResponseWriter, r *http.Request, adv advogado.Advogado, err error) {
+	switch {
+	case errors.Is(err, aplicacao.ErrNaoEncontrado):
+		s.pedidoNaoEncontrado(w, r, adv)
+	case errors.Is(err, aplicacao.ErrDesafioInvalido):
+		s.mostrarCaptcha(w, r, adv, http.StatusUnprocessableEntity, "Os caracteres não conferem ou o tempo expirou. Digite os da nova imagem.")
+	case errors.Is(err, emissao.ErrMuitasChamadas):
+		s.mostrarCaptcha(w, r, adv, http.StatusTooManyRequests, "Muitas consultas a este portal na última hora. Aguarde alguns minutos ou pule esta certidão.")
+	case errors.Is(err, aplicacao.ErrConflitoDeVersao): // duas abas ou clique duplo: segue do estado gravado
+		s.irParaCaptchas(w, r, r.PathValue("id"))
+	case errors.Is(err, emissao.ErrPedidoExpirado):
+		s.renderizar(w, r, http.StatusGone, "erro", dados{"Titulo": "Pedido expirado", "Advogado": adv,
+			"Mensagem": "Este pedido ficou parado por mais de 24 horas e expirou. Faça uma nova emissão."})
+	default:
+		s.erroInterno(w, r, err)
+	}
+}
+
+func (s *Servidor) pedidoNaoEncontrado(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
+	s.renderizar(w, r, http.StatusNotFound, "erro", dados{"Titulo": "Não encontrado", "Advogado": adv, "Mensagem": "Pedido não encontrado."})
 }
 
 func (s *Servidor) novoDesafio(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
@@ -308,20 +371,41 @@ func (s *Servidor) listarPedidos(w http.ResponseWriter, r *http.Request, adv adv
 		s.erroInterno(w, r, err)
 		return
 	}
-	s.renderizar(w, r, http.StatusOK, "pedidos", dados{"Titulo": "Pedidos", "Advogado": adv, "Pedidos": pedidos})
+	situacoes := make(map[string]string, len(pedidos))
+	for _, p := range pedidos {
+		situacoes[p.ID] = s.situacaoPedido(p)
+	}
+	s.renderizar(w, r, http.StatusOK, "pedidos", dados{"Titulo": "Pedidos", "Advogado": adv, "Pedidos": pedidos, "Situacoes": situacoes})
+}
+
+func (s *Servidor) situacaoPedido(p *pedido.Pedido) string {
+	switch {
+	case p.EnviadoEm != nil:
+		return "enviado"
+	case s.Emissao.Expirado(p):
+		return "expirado"
+	case s.Emissao.AguardaCaptcha(p):
+		return "falta verificação"
+	default:
+		return "em andamento"
+	}
 }
 
 func (s *Servidor) verPedido(w http.ResponseWriter, r *http.Request, adv advogado.Advogado) {
 	p, err := s.Emissao.Buscar(r.Context(), adv, r.PathValue("id"))
 	if errors.Is(err, aplicacao.ErrNaoEncontrado) {
-		s.renderizar(w, r, http.StatusNotFound, "erro", dados{"Titulo": "Não encontrado", "Advogado": adv, "Mensagem": "Pedido não encontrado."})
+		s.pedidoNaoEncontrado(w, r, adv)
 		return
 	}
 	if err != nil {
 		s.erroInterno(w, r, err)
 		return
 	}
-	s.renderizar(w, r, http.StatusOK, "pedido", dados{"Titulo": "Pedido", "Advogado": adv, "Pedido": p, "Atualizar": p.EnviadoEm == nil})
+	aguarda := s.Emissao.AguardaCaptcha(p)
+	s.renderizar(w, r, http.StatusOK, "pedido", dados{
+		"Titulo": "Pedido", "Advogado": adv, "Pedido": p, "AguardaCaptcha": aguarda, "Expirado": s.Emissao.Expirado(p),
+		"Atualizar": p.EnviadoEm == nil && !aguarda,
+	})
 }
 
 // --- conectores
@@ -404,16 +488,6 @@ func (s *Servidor) erroInterno(w http.ResponseWriter, r *http.Request, err error
 	s.renderizar(w, r, http.StatusInternalServerError, "erro", dados{"Titulo": "Erro", "Mensagem": "Algo deu errado do nosso lado. Tente de novo em instantes."})
 }
 
-func (s *Servidor) nomes(codigos []string) []string {
-	var nomes []string
-	for _, codigo := range codigos {
-		if c, ok := s.Catalogo.Buscar(codigo); ok {
-			nomes = append(nomes, c.Nome())
-		}
-	}
-	return nomes
-}
-
 func contem(lista []string, valor string) bool {
 	for _, v := range lista {
 		if v == valor {
@@ -428,7 +502,7 @@ var fusoBrasilia = time.FixedZone("BRT", -3*60*60)
 var funcoes = template.FuncMap{
 	"dataHora": func(t time.Time) string { return t.In(fusoBrasilia).Format("02/01/2006 15:04") },
 	"situacao": func(s pedido.Situacao) string {
-		return map[pedido.Situacao]string{pedido.Pendente: "Emitindo…", pedido.Emitida: "Emitida", pedido.Falhou: "Falhou"}[s]
+		return map[pedido.Situacao]string{pedido.Pendente: "Emitindo…", pedido.Emitida: "Emitida", pedido.Falhou: "Falhou", pedido.Pulada: "Pulada"}[s]
 	},
 	"nomeConector": func(c *aplicacao.Catalogo, codigo string) string {
 		if conector, ok := c.Buscar(codigo); ok {
@@ -439,7 +513,7 @@ var funcoes = template.FuncMap{
 }
 
 func (s *Servidor) carregarModelos() error {
-	paginas := []string{"entrar", "link-enviado", "confirmar", "emitir", "pedido", "pedidos", "conectores", "guia", "erro"}
+	paginas := []string{"entrar", "link-enviado", "confirmar", "emitir", "captcha", "pedido", "pedidos", "conectores", "guia", "erro"}
 	s.paginas = make(map[string]*template.Template, len(paginas))
 	for _, p := range paginas {
 		t, err := template.New("base.html").Funcs(funcoes).ParseFS(modelosFS, "modelos/base.html", "modelos/"+p+".html")

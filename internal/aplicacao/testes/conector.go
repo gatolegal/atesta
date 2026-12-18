@@ -17,6 +17,8 @@ type ConectorFalso struct {
 	ComDesafio bool
 	Erros      []error
 	Conteudo   []byte
+	// ErroDesafio simula o portal fora do ar ao buscar o captcha.
+	ErroDesafio error
 
 	mu        sync.Mutex
 	chamadas  int
@@ -34,6 +36,9 @@ func (c *ConectorFalso) Desafio() aplicacao.TipoDesafio {
 }
 
 func (c *ConectorFalso) NovoDesafio(context.Context) (aplicacao.Desafio, error) {
+	if c.ErroDesafio != nil {
+		return aplicacao.Desafio{}, c.ErroDesafio
+	}
 	return aplicacao.Desafio{Token: "tok-" + c.Cod, Imagem: []byte("img"), TipoImagem: "image/jpeg", CodigoPorta: c.Cod}, nil
 }
 

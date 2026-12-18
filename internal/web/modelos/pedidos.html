@@ -5,7 +5,7 @@
   {{range .Pedidos}}
   <li><a href="/pedidos/{{.ID}}">
     <span>{{.Consultado.Documento.Mascarado}}</span>
-    <small>{{dataHora .CriadoEm}} · {{if .EnviadoEm}}enviado{{else}}em andamento{{end}}</small>
+    <small>{{dataHora .CriadoEm}} · {{index $.Situacoes .ID}}</small>
   </a></li>
   {{end}}
 </ul>

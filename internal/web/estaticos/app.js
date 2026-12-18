@@ -27,11 +27,11 @@
       .then(function (r) { if (!r.ok) { throw new Error("captcha indisponível"); } return r.json(); })
       .then(function (d) {
         bloco.querySelector("img.captcha").src = d.imagem;
-        bloco.querySelector("input[type=hidden]").value = d.token;
+        bloco.querySelector("input[name=token]").value = d.token;
         bloco.setAttribute("data-expira", d.expiraEm);
         var audio = bloco.querySelector("audio");
         if (audio && d.audio) { audio.src = d.audio; audio.hidden = false; }
-        var campo = bloco.querySelector("input[name^=resposta-]");
+        var campo = bloco.querySelector("input[name=resposta]");
         campo.value = "";
         campo.focus();
       })
@@ -55,7 +55,7 @@
         });
       });
     }
-    var campo = bloco.querySelector("input[name^=resposta-]");
+    var campo = bloco.querySelector("input[name=resposta]");
     campo.addEventListener("focus", function () { if (expirando(bloco) && campo.value === "") { trocarCaptcha(bloco); } });
   });
 

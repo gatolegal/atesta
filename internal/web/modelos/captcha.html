@@ -1,0 +1,37 @@
+{{define "conteudo"}}
+{{$acao := printf "/pedidos/%s/captchas" .Etapa.Pedido.ID}}
+<p class="etapa">Verificação {{.Etapa.Numero}} de {{.Etapa.Total}}</p>
+<h1>{{.Etapa.Conector.Nome}}</h1>
+{{if and .Erro (not .Etapa.Limitado)}}<p class="alerta" role="alert">{{.Erro}}</p>{{end}}
+<div class="formulario">
+  {{if .Etapa.Limitado}}
+  <p class="aviso">Muitas consultas a este portal na última hora. Aguarde alguns minutos ou pule esta certidão.</p>
+  <a class="primario botao" href="{{$acao}}">Tentar de novo</a>
+  {{else if .Etapa.Indisponivel}}
+  <p class="aviso">O portal não respondeu agora. Tente de novo ou pule esta certidão.</p>
+  <a class="primario botao" href="{{$acao}}">Tentar de novo</a>
+  {{else}}
+  <form method="post" action="{{$acao}}" class="resposta-captcha" data-enviando="Emitindo…"
+        data-desafio="{{.Etapa.Conector.Codigo}}" data-expira="{{.Desafio.ExpiraEm}}">
+    <p class="apoio">Digite os caracteres da imagem. O portal exige essa verificação.</p>
+    <img class="captcha" src="{{.Desafio.Imagem}}" alt="Imagem de verificação do portal" width="300" height="90">
+    <div class="acoes-captcha">
+      {{if .Desafio.TemAudio}}<button type="button" class="secundario" data-ouvir>Ouvir</button>{{end}}
+      <button type="button" class="secundario" data-trocar>Trocar imagem</button>
+    </div>
+    {{if .Desafio.TemAudio}}<audio controls hidden></audio>{{end}}
+    <input type="hidden" name="codigo" value="{{.Etapa.Conector.Codigo}}">
+    <input type="hidden" name="token" value="{{.Desafio.Token}}">
+    <label for="resposta">Caracteres</label>
+    <input id="resposta" name="resposta" required maxlength="16" autocomplete="off"
+           autocapitalize="off" autocorrect="off" spellcheck="false" autofocus>
+    <button type="submit" class="primario">Continuar</button>
+  </form>
+  {{end}}
+  <form method="post" action="{{$acao}}/pular" data-enviando="Pulando…">
+    <input type="hidden" name="codigo" value="{{.Etapa.Conector.Codigo}}">
+    <button type="submit" class="secundario">Pular esta certidão</button>
+  </form>
+</div>
+<p class="apoio">O e-mail sai depois da última verificação.</p>
+{{end}}

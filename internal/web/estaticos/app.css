@@ -57,11 +57,13 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 .primario { margin-top: .75rem; padding: .95rem 1rem; font-weight: 700; font-size: 1.05rem; background: var(--marinho); color: #fff; border: 0; display: block; }
 .primario:hover { background: var(--marinho-2); }
 .primario[disabled] { opacity: .6; cursor: progress; }
+.secundario.botao { display: block; margin-top: .75rem; }
 .secundario { padding: .5rem .8rem; background: #fff; color: var(--marinho); border: 1px solid var(--borda); }
 .link { background: none; border: 0; padding: 0; }
 
-.desafio { border: 1px solid var(--borda); border-radius: var(--raio); padding: .75rem; margin: .75rem 0 0; }
-.desafio legend { font-weight: 700; padding: 0 .25rem; }
+.etapa { margin: 0 0 .25rem; color: var(--apoio); font-weight: 600; }
+.resposta-captcha { display: flex; flex-direction: column; gap: .5rem; }
+.formulario > form > .secundario { width: 100%; padding: .8rem 1rem; }
 .captcha { display: block; width: 100%; max-width: 300px; height: auto; border-radius: 8px; border: 1px solid var(--borda); background: #fff; }
 .acoes-captcha { display: flex; gap: .5rem; margin: .5rem 0; }
 
