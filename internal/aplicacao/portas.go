@@ -81,6 +81,19 @@ type ConectorComObservacao interface {
 	Observacao() string
 }
 
+// ConectorComNomeCurto é opcional: nome para listas compactas ("CNDT · TST").
+type ConectorComNomeCurto interface {
+	NomeCurto() string
+}
+
+// NomeCurto devolve o nome compacto do conector, ou o completo se ele não tiver.
+func NomeCurto(c Conector) string {
+	if n, ok := c.(ConectorComNomeCurto); ok {
+		return n.NomeCurto()
+	}
+	return c.Nome()
+}
+
 // Observacao devolve o aviso do conector, ou vazio se ele não tiver.
 func Observacao(c Conector) string {
 	if o, ok := c.(ConectorComObservacao); ok {

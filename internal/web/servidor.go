@@ -544,6 +544,7 @@ var funcoes = template.FuncMap{
 	"situacao": func(s pedido.Situacao) string {
 		return map[pedido.Situacao]string{pedido.Pendente: "Emitindo…", pedido.Emitida: "Emitida", pedido.Falhou: "Falhou", pedido.Pulada: "Pulada"}[s]
 	},
+	"nomeCurto": aplicacao.NomeCurto,
 	"nomeConector": func(c *aplicacao.Catalogo, codigo string) string {
 		if conector, ok := c.Buscar(codigo); ok {
 			return conector.Nome()

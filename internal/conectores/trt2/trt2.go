@@ -87,6 +87,7 @@ func (c *Conector) Codigo() string { return CodigoConector }
 func (c *Conector) Nome() string {
 	return "Certidão de Ações Trabalhistas, processos eletrônicos (TRT2)"
 }
+func (c *Conector) NomeCurto() string              { return "Ações trabalhistas · TRT2" }
 func (c *Conector) Desafio() aplicacao.TipoDesafio { return aplicacao.DesafioCaptcha }
 func (c *Conector) Observacao() string {
 	return "cobre só a Grande São Paulo e a Baixada Santista; não inclui processos físicos nem arquivados definitivamente."
@@ -317,4 +318,5 @@ var (
 	_ aplicacao.ConectorComDesafio    = (*Conector)(nil)
 	_ aplicacao.ConectorSeletivo      = (*Conector)(nil)
 	_ aplicacao.ConectorComObservacao = (*Conector)(nil)
+	_ aplicacao.ConectorComNomeCurto  = (*Conector)(nil)
 )

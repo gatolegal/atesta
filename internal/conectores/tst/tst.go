@@ -58,6 +58,7 @@ func Novo(cliente *http.Client, urlBase string, agora func() time.Time) *Conecto
 
 func (c *Conector) Codigo() string     { return CodigoConector }
 func (c *Conector) Nome() string       { return "Certidão Negativa de Débitos Trabalhistas (TST)" }
+func (c *Conector) NomeCurto() string  { return "CNDT · TST" }
 func (c *Conector) Observacao() string { return "só lista condenações trabalhistas definitivas." }
 func (c *Conector) Desafio() aplicacao.TipoDesafio {
 	return aplicacao.DesafioCaptcha
@@ -212,4 +213,5 @@ func mensagemDeErro(corpo io.Reader) string {
 var (
 	_ aplicacao.ConectorComDesafio    = (*Conector)(nil)
 	_ aplicacao.ConectorComObservacao = (*Conector)(nil)
+	_ aplicacao.ConectorComNomeCurto  = (*Conector)(nil)
 )

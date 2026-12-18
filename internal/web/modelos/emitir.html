@@ -10,7 +10,8 @@
          spellcheck="false" placeholder="000.000.000-00" value="{{.Documento}}" data-mascara-documento autofocus>
 
   <button type="submit" class="primario">Emitir certidões</button>
-  <p class="apoio">Portais: {{range $i, $c := .Conectores}}{{if $i}}, {{end}}{{$c.Nome}}{{end}}. <a href="/conectores">Alterar</a></p>
+  <p class="apoio"><span id="portais">Certidões deste pedido</span> <a href="/conectores">Alterar</a></p>
+  <ul class="tags" aria-labelledby="portais">{{range .Conectores}}<li title="{{.Nome}}">{{nomeCurto .}}</li>{{end}}</ul>
   <p class="apoio">Se algum portal pedir verificação, ela aparece na próxima tela, uma de cada vez.</p>
   <p class="apoio">As certidões chegam em <strong>{{.Advogado.Email}}</strong>.</p>
 </form>

@@ -72,6 +72,9 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 .aviso { background: var(--amarelo-fundo); padding: .75rem 1rem; border-radius: 10px; }
 .sucesso { background: var(--verde-fundo); color: #11603f; padding: .75rem 1rem; border-radius: 10px; }
 
+.tags { list-style: none; padding: 0; margin: 0 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+.tags li { background: #e9eef7; color: var(--marinho); border-radius: 999px; padding: .3rem .8rem; font-size: .88rem; line-height: 1.35; }
+
 .lista { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: .5rem; }
 .lista li { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: .75rem 1rem; display: flex; flex-direction: column; }
 .lista li a { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
