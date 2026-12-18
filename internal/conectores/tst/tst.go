@@ -41,6 +41,7 @@ const (
 	limiteErro     = 16 << 10
 	limiteResposta = 16
 	limiteToken    = 512
+	tamanhoCaptcha = 6 // caracteres da imagem
 	validadePadrao = 60 * time.Second
 )
 
@@ -99,6 +100,7 @@ func (c *Conector) NovoDesafio(ctx context.Context) (aplicacao.Desafio, error) {
 		TipoImagem:  "image/jpeg",
 		ExpiraEm:    c.expiracao(r.Token),
 		CodigoPorta: CodigoConector,
+		Caracteres:  tamanhoCaptcha,
 	}
 	if len(audio) > 0 {
 		d.Audio, d.TipoAudio = audio, "audio/wav"

@@ -45,6 +45,7 @@ type Desafio struct {
 	TipoAudio   string // ex.: audio/wav
 	ExpiraEm    time.Time
 	CodigoPorta string // conector que gerou o desafio
+	Caracteres  int    // tamanho fixo da resposta (a tela envia sozinha); 0 = desconhecido
 }
 
 // RespostaDesafio é o que o advogado digitou para um desafio.

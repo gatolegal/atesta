@@ -135,7 +135,7 @@ func TestFluxoCompleto_LoginEmissaoComCaptcha(t *testing.T) {
 
 	caminho := a.pedir(t, c)
 	resp, html := c.get(t, caminho+"/captchas")
-	if resp.StatusCode != 200 || !strings.Contains(html, `name="token" value="tok-tst"`) {
+	if resp.StatusCode != 200 || !strings.Contains(html, `name="token" value="tok-tst"`) || !strings.Contains(html, `data-caracteres="6"`) {
 		t.Fatalf("tela de captcha incompleta: %d", resp.StatusCode)
 	}
 	_, html = c.get(t, caminho)

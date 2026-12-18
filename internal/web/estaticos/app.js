@@ -1,6 +1,6 @@
 // Atesta: comportamento mínimo, sem dependências. A página funciona sem JS;
 // isto só tira cliques: máscara do documento, áudio, troca automática do
-// captcha perto de expirar e bloqueio de envio duplo.
+// captcha perto de expirar, envio no último caractere e bloqueio de envio duplo.
 (function () {
   "use strict";
 
@@ -20,15 +20,19 @@
   // O token do captcha do TST vale 60 s: troca a imagem se estiver perto de expirar.
   var MARGEM_MS = 20000;
 
-  function trocarCaptcha(bloco, comAudio) {
+  // "automatica" = ninguém pediu a troca: não pode apagar o que a pessoa
+  // começou a digitar enquanto a imagem nova vinha.
+  function trocarCaptcha(bloco, comAudio, automatica) {
     var codigo = bloco.getAttribute("data-desafio");
     var url = "/desafios/" + encodeURIComponent(codigo) + (comAudio ? "?audio" : "");
     return fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       .then(function (r) { if (!r.ok) { throw new Error("captcha indisponível"); } return r.json(); })
       .then(function (d) {
+        if (automatica && bloco.querySelector("input[name=resposta]").value !== "") { return; }
         bloco.querySelector("img.captcha").src = d.imagem;
         bloco.querySelector("input[name=token]").value = d.token;
         bloco.setAttribute("data-expira", d.expiraEm);
+        agendarTroca(bloco);
         var audio = bloco.querySelector("audio");
         if (audio && d.audio) { audio.src = d.audio; audio.hidden = false; }
         var campo = bloco.querySelector("input[name=resposta]");
@@ -40,6 +44,25 @@
 
   function expirando(bloco) {
     return Number(bloco.getAttribute("data-expira")) - Date.now() < MARGEM_MS;
+  }
+
+  // Tela aberta e parada: troca a imagem ao expirar. Para depois de algumas
+  // vezes, para uma aba esquecida não ficar consultando o portal.
+  var MAX_TROCAS = 3;
+  function agendarTroca(bloco) {
+    clearTimeout(Number(bloco.getAttribute("data-temporizador")));
+    var falta = Number(bloco.getAttribute("data-expira")) - Date.now();
+    if (!(falta > 0)) { return; }
+    var trocas = Number(bloco.getAttribute("data-trocas"));
+    var temporizador = setTimeout(function () {
+      var audio = bloco.querySelector("audio");
+      var ouvindo = audio && !audio.hidden;
+      if (trocas < MAX_TROCAS && !document.hidden && !ouvindo && bloco.querySelector("input[name=resposta]").value === "") {
+        bloco.setAttribute("data-trocas", trocas + 1);
+        trocarCaptcha(bloco, false, true);
+      }
+    }, falta);
+    bloco.setAttribute("data-temporizador", temporizador);
   }
 
   document.querySelectorAll("[data-desafio]").forEach(function (bloco) {
@@ -56,7 +79,23 @@
       });
     }
     var campo = bloco.querySelector("input[name=resposta]");
-    campo.addEventListener("focus", function () { if (expirando(bloco) && campo.value === "") { trocarCaptcha(bloco); } });
+    campo.addEventListener("focus", function () { if (expirando(bloco) && campo.value === "") { trocarCaptcha(bloco, false, true); } });
+    // Último caractere digitado: segue sozinho para a próxima verificação.
+    var tamanho = Number(bloco.getAttribute("data-caracteres"));
+    var enviado = false;
+    campo.addEventListener("input", function () {
+      if (!enviado && tamanho > 0 && campo.value.trim().length === tamanho && bloco.requestSubmit) {
+        enviado = true;
+        bloco.requestSubmit();
+      }
+    });
+    agendarTroca(bloco);
+  });
+
+  // "Voltar" restaura a tela já enviada, com um captcha usado: busca a atual.
+  // replace (GET), não reload: a tela pode ser a resposta de um POST.
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && document.querySelector("[data-desafio]")) { location.replace(location.pathname); }
   });
 
   document.querySelectorAll("form[data-enviando]").forEach(function (form) {

@@ -39,7 +39,7 @@ func (c *ConectorFalso) NovoDesafio(context.Context) (aplicacao.Desafio, error) 
 	if c.ErroDesafio != nil {
 		return aplicacao.Desafio{}, c.ErroDesafio
 	}
-	return aplicacao.Desafio{Token: "tok-" + c.Cod, Imagem: []byte("img"), TipoImagem: "image/jpeg", CodigoPorta: c.Cod}, nil
+	return aplicacao.Desafio{Token: "tok-" + c.Cod, Imagem: []byte("img"), TipoImagem: "image/jpeg", CodigoPorta: c.Cod, Caracteres: 6}, nil
 }
 
 func (c *ConectorFalso) Emitir(_ context.Context, _ consultado.Consultado, r aplicacao.RespostaDesafio) (certidao.Certidao, error) {

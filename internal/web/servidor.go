@@ -208,6 +208,7 @@ type desafioTela struct {
 	Imagem, Audio       template.URL
 	TemAudio            bool
 	ExpiraEm            int64
+	Caracteres          int
 }
 
 // telaDesafio monta o captcha para a página. O áudio (~470 KB) só vai junto
@@ -219,6 +220,7 @@ func (s *Servidor) telaDesafio(d aplicacao.Desafio, comAudio bool) desafioTela {
 	}
 	t := desafioTela{
 		Codigo: d.CodigoPorta, Nome: nome, Token: d.Token, ExpiraEm: d.ExpiraEm.UnixMilli(), TemAudio: len(d.Audio) > 0,
+		Caracteres: d.Caracteres,
 		// Seguro: o conteúdo é base64 gerado aqui, não texto do usuário.
 		Imagem: template.URL("data:" + d.TipoImagem + ";base64," + base64.StdEncoding.EncodeToString(d.Imagem)), // #nosec G203
 	}
