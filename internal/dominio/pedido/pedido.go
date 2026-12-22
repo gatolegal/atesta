@@ -26,7 +26,7 @@ const (
 	Emitida  Situacao = "emitida"
 	Falhou   Situacao = "falhou"
 	Pulada   Situacao = "pulada"    // o advogado preferiu não responder o captcha
-	NoPortal Situacao = "no-portal" // o próprio advogado emite no site do tribunal
+	NoPortal Situacao = "no-portal" // o próprio advogado emite no site do órgão
 )
 
 // Emissao é o resultado de um conector dentro do pedido.
@@ -95,7 +95,7 @@ func (p *Pedido) RegistrarPulada(conector string) error {
 }
 
 // EncaminharAoPortal encerra, para o Atesta, a emissão que o próprio advogado
-// faz no site do tribunal. Não sabemos se ele a concluiu.
+// faz no site do órgão. Não sabemos se ele a concluiu.
 func (p *Pedido) EncaminharAoPortal(conector string) error {
 	e, err := p.pendente(conector)
 	if err != nil {

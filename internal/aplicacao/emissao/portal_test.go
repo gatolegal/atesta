@@ -30,7 +30,7 @@ func TestEmissaoNoPortal_NaoSeguraAsOutrasEOEmailAvisa(t *testing.T) {
 	if !strings.Contains(m.Texto, "[NO PORTAL] Portal fisico") || !strings.Contains(m.Texto, "https://atesta.exemplo/pedidos/"+id) {
 		t.Errorf("e-mail não diz onde emitir a que falta:\n%s", m.Texto)
 	}
-	if !strings.Contains(m.Assunto, "2 emitida(s), 1 no site do tribunal") || strings.Contains(m.Assunto, "falha") {
+	if !strings.Contains(m.Assunto, "2 emitida(s), 1 no site do órgão") || strings.Contains(m.Assunto, "falha") {
 		t.Errorf("assunto = %q", m.Assunto)
 	}
 }

@@ -1,7 +1,7 @@
 {{define "conteudo"}}
 {{with .Pedido}}
 <div id="andamento"{{if $.AtualizarAndamento}} data-atualizar{{end}}>
-<h1>{{if .SoNoPortal}}Falta emitir no site do tribunal{{else if .EnviadoEm}}Certidões enviadas{{else if $.Expirado}}Pedido expirado{{else if $.AguardaCaptcha}}Falta a verificação dos portais{{else}}Emitindo certidões…{{end}}</h1>
+<h1>{{if .SoNoPortal}}Falta emitir no site do órgão{{else if .EnviadoEm}}Certidões enviadas{{else if $.Expirado}}Pedido expirado{{else if $.AguardaCaptcha}}Falta a verificação dos portais{{else}}Emitindo certidões…{{end}}</h1>
 <p>{{.Consultado.Documento.Tipo}} {{.Consultado.Documento.Mascarado}} · {{dataHora .CriadoEm}}</p>
 <ul class="lista">
   {{range .Emissoes}}

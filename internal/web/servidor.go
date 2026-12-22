@@ -661,7 +661,7 @@ var funcoes = template.FuncMap{
 	"dataHora": func(t time.Time) string { return t.In(fusoBrasilia).Format("02/01/2006 15:04") },
 	"situacao": func(s pedido.Situacao) string {
 		return map[pedido.Situacao]string{pedido.Pendente: "Emitindo…", pedido.Emitida: "Emitida", pedido.Falhou: "Falhou", pedido.Pulada: "Pulada",
-			pedido.NoPortal: "No site do tribunal"}[s]
+			pedido.NoPortal: "No site do órgão"}[s]
 	},
 	"nomeCurto": aplicacao.NomeCurto,
 	"nomeConector": func(c *aplicacao.Catalogo, codigo string) string {

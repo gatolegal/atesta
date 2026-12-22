@@ -108,7 +108,7 @@ func TestPulada_EncerraSemFalha(t *testing.T) {
 	}
 }
 
-// Risco: a certidão que o advogado emite no site do tribunal segurar o e-mail
+// Risco: a certidão que o advogado emite no site do órgão segurar o e-mail
 // das outras, ou apagar o resultado de uma já emitida.
 func TestEncaminharAoPortal_NaoSeguraOPedido(t *testing.T) {
 	p := novoPedido(t, "a", "b")

@@ -357,7 +357,7 @@ func (s *Servico) montarEmail(p *pedido.Pedido, para string, anexos []aplicacao.
 		assunto += fmt.Sprintf(", %d falha(s)", falhas)
 	}
 	if noPortal > 0 {
-		assunto += fmt.Sprintf(", %d no site do tribunal", noPortal)
+		assunto += fmt.Sprintf(", %d no site do órgão", noPortal)
 	}
 	if total > 1 {
 		assunto += fmt.Sprintf(" (parte %d de %d)", parte, total)

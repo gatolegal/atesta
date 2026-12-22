@@ -20,7 +20,7 @@ var (
 	ErrDesafioInvalido    = errors.New("resposta do captcha incorreta ou expirada")
 	ErrPortalIndisponivel = errors.New("portal indisponível no momento")
 	ErrDadosRecusados     = errors.New("portal recusou os dados do consultado")
-	ErrSoNoPortal         = errors.New("certidão emitida só no site do tribunal")
+	ErrSoNoPortal         = errors.New("certidão emitida só no site do órgão")
 )
 
 // Erros de persistência.
@@ -100,7 +100,7 @@ type ConectorPorLink interface {
 	Roteiro(c consultado.Consultado) RoteiroPortal
 }
 
-// RoteiroPortal orienta a emissão feita à mão no site do tribunal.
+// RoteiroPortal orienta a emissão feita à mão no site do órgão.
 type RoteiroPortal struct {
 	URL    string // sem dados do consultado
 	Orgao  string // sigla para o botão, ex.: "CJF"
