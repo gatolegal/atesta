@@ -20,10 +20,11 @@
 //     sozinho e também chega por e-mail;
 //   - com um pedido em andamento, o mesmo documento é recusado, qualquer que
 //     seja o tipo ou o tribunal; outro documento passa;
+//   - a criminal, pedida depois que a cível chegou, sai normalmente;
 //   - o prazo máximo de resposta é de 6 horas (GET /certidoes/prazo-envio-resposta);
 //   - o TRF2 levava cerca de 3 minutos em média, contra 6 segundos do TRF3.
 //
-// Não testado: a criminal logo depois da cível, CNPJ, CNPJ com letras e certidão com apontamento (o CJF informa
+// Não testado: CNPJ, CNPJ com letras e certidão com apontamento (o CJF informa
 // que ela chega só por e-mail).
 package cjf
 
