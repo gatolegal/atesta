@@ -26,7 +26,7 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 | TST | Certidão Negativa de Débitos Trabalhistas (CNDT) | ✅ disponível | Digitar o captcha do portal (1 campo) |
 | TRT 2ª Região | Ações trabalhistas, processos eletrônicos (PJe) | ✅ disponível | Digitar o captcha do portal (1 campo) |
 | TRT 2ª Região | Ações trabalhistas, processos físicos | ✅ disponível | Digitar o nome completo e emitir no site do tribunal, com o CPF/CNPJ já preenchido |
-| CJF | Certidão unificada da Justiça Federal | 🔜 próximo | — |
+| CJF | Justiça Federal da 3ª Região (TRF3, SP e MS), cível e criminal | ✅ disponível | Colar o CPF/CNPJ e pedir no site do CJF, um tipo por vez |
 | TJSP (eSAJ) | Certidões de 1ª instância | 🔜 | — |
 | Prefeitura de SP | Tributos mobiliários/imobiliários | 🔜 | — |
 | Receita/PGFN | CND federal (via SERPRO) | 🔜 | — |
@@ -39,6 +39,10 @@ O sistema de processos físicos do TRT2 não atende programas. Por isso, a tela 
 tribunal com os dados preenchidos, e o PDF oficial baixa no aparelho do advogado. Ele não vai no e-mail, que
 só traz o link para emitir; as outras certidões não esperam por essa etapa. O nome digitado vai direto do
 navegador ao tribunal e o Atesta não o guarda.
+
+A certidão unificada do CJF só aceita pedidos feitos no próprio site, e nem recebe dados pelo link. A tela do
+pedido copia o CPF ou CNPJ, abre o CJF e mostra o passo a passo para a 3ª Região (TRF3 e Justiça Federal em SP
+e MS). O CJF entrega a certidão ao advogado, por download e por e-mail (em até 6 horas), fora do e-mail do Atesta.
 
 ## Leitura de documento com IA
 
@@ -100,6 +104,7 @@ internal/aplicacao           casos de uso e portas
 internal/conectores/tst      conector da CNDT
 internal/conectores/trt2     conector das ações trabalhistas do TRT2 (PJe)
 internal/conectores/trt2fisico  processos físicos do TRT2, emitidos pelo advogado no site do tribunal
+internal/conectores/cjf      Justiça Federal da 3ª Região, pedida pelo advogado no site do CJF
 internal/conectores/pdf      PDF de texto, para portais que devolvem a certidão como página
 internal/infra               AWS, IA (Cloudflare), memória, e-mail MIME, adaptador Lambda
 internal/web                 páginas, CSS e JS sem framework
@@ -140,6 +145,7 @@ make verificar          # tudo que roda antes de cada push
 | `ATESTA_TST_URL` | portal oficial | Base do portal da CNDT |
 | `ATESTA_TRT2_URL` | portal oficial | Base do portal de certidões do TRT2 |
 | `ATESTA_TRT2_FISICO_URL` | portal oficial | Base do site de processos físicos do TRT2 |
+| `ATESTA_CJF_URL` | portal oficial | Base do site da certidão unificada do CJF |
 | `ATESTA_IA_CONTA`, `ATESTA_IA_TOKEN` | — | Conta e token da Cloudflare; sem eles, a leitura de documento fica desligada |
 | `ATESTA_IA_TOKEN_VENCE` | — | Validade do token (AAAA-MM-DD); gravada pelo `make trocar-token-ia` |
 | `ATESTA_IA_MODELO` | `@cf/google/gemma-4-26b-a4b-it` | Modelo com visão |

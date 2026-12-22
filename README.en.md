@@ -28,7 +28,7 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 | TST | Labor debt clearance certificate (CNDT) | ✅ available | Type the portal's captcha (1 field) |
 | TRT 2nd Region | Labor lawsuits, electronic cases (PJe) | ✅ available | Type the portal's captcha (1 field) |
 | TRT 2nd Region | Labor lawsuits, paper cases | ✅ available | Type the full name and issue on the court's site, with the CPF/CNPJ already filled in |
-| CJF | Unified Federal Justice certificate | 🔜 next | — |
+| CJF | Federal Justice, 3rd Region (TRF3, SP and MS), civil and criminal | ✅ available | Paste the CPF/CNPJ and request it on the CJF site, one type at a time |
 | TJSP (eSAJ) | State court, first instance | 🔜 | — |
 | São Paulo City Hall | Municipal tax clearance | 🔜 | — |
 | Federal Revenue/PGFN | Federal tax clearance (via SERPRO) | 🔜 | — |
@@ -41,6 +41,11 @@ TRT2's paper-case system does not serve programs. So the request page opens the 
 filled in, and the official PDF downloads to the lawyer's device. It is not in the e-mail, which only carries
 the link to issue it; the other certificates do not wait for this step. The name goes straight from the
 browser to the court, and Atesta does not store it.
+
+The Federal Justice Council (CJF) unified certificate only accepts requests made on its own site and takes no
+data from the link. The request page copies the CPF or CNPJ, opens the CJF site and shows the steps for the 3rd
+Region (TRF3 and the federal courts in SP and MS). CJF delivers the certificate to the lawyer, as a
+download and by e-mail (within 6 hours), outside the Atesta e-mail.
 
 ## Reading documents with AI
 

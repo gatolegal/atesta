@@ -28,7 +28,7 @@ flowchart TB
     ia["IA de leitura<br/>de documentos"]
     tst["Portais com captcha<br/>(TST e TRT2)"]
     outros["Outros portais<br/>(próximos conectores)"]
-    fisico["Site do TRT2<br/>(processos físicos)"]
+    fisico["Sites do TRT2 (físicos)<br/>e do CJF"]
     caixa(["Caixa de e-mail<br/>do advogado"])
   end
 
@@ -133,6 +133,7 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 | Portal da CNDT (TST) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado |
 | Portal de certidões do TRT2 (PJe) | Lambda web | API pública sem login; exige captcha resolvido pelo advogado. Devolve uma página, e o Atesta gera o PDF |
 | Site do TRT2 (processos físicos) | Navegador do advogado | Recusa programas: o Atesta só monta o formulário com o documento. O PDF não passa pelos nossos servidores, o nome vai direto do navegador e o e-mail traz só o link |
+| Site do CJF (Justiça Federal da 3ª Região) | Navegador do advogado | Só aceita pedidos feitos no próprio site: o Atesta copia o documento, abre o link (sem dados) e mostra o passo a passo. O CJF entrega a certidão direto ao advogado |
 | IA de leitura de documentos (Cloudflare Workers AI) | Lambda web | Opcional. Recebe o arquivo enviado pelo advogado e devolve CPF/CNPJ e nome para ele conferir. Plano gratuito, que recusa ao acabar a cota. Pode processar fora do Brasil |
 | Caixa de e-mail do advogado | SES | Entrega do link de acesso e das certidões |
 | Provedor de DNS do domínio | Operador (à mão) | Registros do domínio, do certificado e do e-mail |
