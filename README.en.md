@@ -51,6 +51,17 @@ The Federal Revenue site requires its own captcha and takes no data from the lin
 the CPF or CNPJ and opens the site; if the AI read the date of birth on the document, there is a button to copy it.
 The date stays only in the browser tab, and the PDF downloads to the lawyer's device.
 
+### Federal Revenue/PGFN: paid path
+
+For the commercial phase, SERPRO's official API, [Consulta CND](https://loja.serpro.gov.br/product/consultacnd),
+issues the certificate with no captcha and no action from the lawyer, and the PDF would go in the Atesta e-mail.
+It is not in use.
+
+- **Price (2026-12-22):** R$ 0.8788 per query up to 5,000 a month, with no monthly fee or minimum; it drops with
+  volume (R$ 0.8265 from 5,001 to 10,000). Examples: 100 queries, R$ 87.88; 1,000, R$ 878.80.
+- **Also charged** when the certificate is not issued or is still being processed. Service errors are not charged.
+- **Sign-up:** with the company's digital certificate (e-CNPJ). There is a free demonstration environment.
+
 ## Reading documents with AI
 
 Optional: fills in the CPF/CNPJ, the name and the date of birth from an ID card, driver's licence, CNPJ card or articles of

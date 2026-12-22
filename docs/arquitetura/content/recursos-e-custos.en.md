@@ -59,4 +59,7 @@ the website.
     - AWS WAF in front of CloudFront: about US$ 5/month per web ACL + US$ 1 per rule + US$ 0.60 per
       million requests. Rate limiting lives in the application today.
     - Certificate aggregators, for portals with hard captchas: they charge per lookup.
+    - SERPRO's Consulta CND API, planned for the commercial phase: issues the Federal Revenue/PGFN certificate
+      with no action from the lawyer. R$ 0.8788 per query up to 5,000 a month, no monthly fee (price as of
+      2026-12-22): about R$ 88 for 100 queries and R$ 879 for 1,000. Queries that yield no certificate are charged too.
 - **Taxes** and exchange-rate changes.

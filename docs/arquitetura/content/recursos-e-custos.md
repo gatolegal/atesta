@@ -60,4 +60,7 @@ Premissas por pedido: 1,5 e-mail (o das certidões e, em média, meio link de ac
     - AWS WAF na frente do CloudFront: cerca de US$ 5/mês por web ACL + US$ 1 por regra + US$ 0,60 por
       milhão de requisições. Hoje o limite de uso está na aplicação.
     - Agregadores de certidões, para portais com captcha difícil: cobram por consulta.
+    - API Consulta CND, do SERPRO, prevista para a fase de comercialização: emite a certidão da Receita/PGFN sem
+      ação do advogado. R$ 0,8788 por consulta até 5.000 por mês, sem mensalidade (preço de 2026-12-22): cerca de
+      R$ 88 para 100 consultas e R$ 879 para 1.000. Cobra também a consulta que não gera certidão.
 - **Impostos** e variações de câmbio.

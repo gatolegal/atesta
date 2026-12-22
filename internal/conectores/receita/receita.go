@@ -19,6 +19,13 @@
 //
 // Não testado: a emissão real, CNPJ de filial, CNPJ com letras e contribuinte
 // com pendência.
+//
+// Fase de comercialização: a API oficial Consulta CND, do SERPRO, emite sem
+// captcha nem advogado e devolve o PDF, que iria no e-mail do Atesta. Custa
+// R$ 0,8788 por consulta até 5.000 por mês, sem mensalidade (preço de
+// 22/12/2026, https://loja.serpro.gov.br/product/consultacnd). Cobra também
+// quando a certidão não sai ou ainda está em processamento, e a contratação
+// pede e-CNPJ. Ver README, "Receita/PGFN: caminho pago".
 package receita
 
 import (

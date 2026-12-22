@@ -48,6 +48,16 @@ O site da Receita exige um captcha próprio e também não recebe dados pelo lin
 CNPJ e abre o site; se a IA leu a data de nascimento no documento, há um botão para copiá-la. A data fica só na
 aba do navegador, e o PDF baixa no aparelho do advogado.
 
+### Receita/PGFN: caminho pago
+
+Para a fase de comercialização, a API oficial [Consulta CND](https://loja.serpro.gov.br/product/consultacnd), do
+SERPRO, emite sem captcha e sem ação do advogado, e o PDF iria no e-mail do Atesta. Não está em uso.
+
+- **Preço (22/12/2026):** R$ 0,8788 por consulta até 5.000 por mês, sem mensalidade nem franquia; o valor cai com
+  o volume (R$ 0,8265 de 5.001 a 10.000). Exemplos: 100 consultas, R$ 87,88; 1.000, R$ 878,80.
+- **Também cobra** quando a certidão não é emitida ou ainda está em processamento. Erros do serviço não são cobrados.
+- **Contratação:** com e-CNPJ da empresa. Há um ambiente de demonstração gratuito.
+
 ## Leitura de documento com IA
 
 Opcional: preenche o CPF/CNPJ, o nome e a data de nascimento a partir de RG, CNH, cartão CNPJ ou contrato social. Digitar continua
