@@ -47,6 +47,7 @@ What is here is what the code and the account configuration prove.
 | CPF/CNPJ checked and request status | DynamoDB | 30 days (expires on its own) |
 | Document sent for reading (ID, licence, articles) | Function memory and Cloudflare's AI, which states it neither keeps nor trains on it | Only while reading |
 | Name of the person checked | The lawyer's browser tab; goes from there straight to the court (TRT2 paper cases) | Until the tab closes |
+| Date of birth of the person checked, if read by the AI | The lawyer's browser tab; the lawyer copies it to the Federal Revenue site | Until the tab closes |
 | Certificate PDFs | S3 | Deleted right after sending; a bucket rule deletes anything left after 3 days |
 | Request queue | SQS | At most 1 day |
 | Technical logs | CloudWatch | 30 days; the logged events do not include CPF/CNPJ or email |

@@ -199,6 +199,13 @@
 
   document.querySelectorAll("[data-com-js]").forEach(function (e) { e.hidden = false; });
   document.querySelectorAll("[data-sem-js]").forEach(function (e) { e.hidden = true; });
+  document.querySelectorAll("[data-nascimento-de]").forEach(function (botao) {
+    var data = sessionStorage.getItem(chave("nascimento", botao.getAttribute("data-nascimento-de")));
+    if (!data) { return; } // a IA não leu: a pessoa digita no site
+    botao.setAttribute("data-copiar", data);
+    botao.textContent = "Copiar nascimento: " + data;
+    botao.hidden = false;
+  });
   document.querySelectorAll("[data-copiar]").forEach(function (alvo) {
     alvo.addEventListener("click", function () {
       var texto = alvo.getAttribute("data-copiar"), rotulo = alvo.getAttribute("data-rotulo");

@@ -28,7 +28,7 @@ flowchart TB
     ia["IA de leitura<br/>de documentos"]
     tst["Portais com captcha<br/>(TST e TRT2)"]
     outros["Outros portais<br/>(próximos conectores)"]
-    fisico["Sites do TRT2 (físicos)<br/>e do CJF"]
+    fisico["Sites do TRT2 (físicos),<br/>do CJF e da Receita"]
     caixa(["Caixa de e-mail<br/>do advogado"])
   end
 

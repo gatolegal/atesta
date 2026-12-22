@@ -103,9 +103,12 @@ type ConectorPorLink interface {
 // RoteiroPortal orienta a emissão feita à mão no site do órgão.
 type RoteiroPortal struct {
 	URL    string // sem dados do consultado
-	Orgao  string // sigla para o botão, ex.: "CJF"
+	Orgao  string // com artigo, para o botão: "o CJF"
 	Passos []string
 	Aviso  string
+	// O que o site pede além do documento: a tela oferece copiar.
+	PedeEmail      bool // do advogado
+	PedeNascimento bool // do consultado, se a IA leu; não passa por aqui
 }
 
 // CampoPortal é um campo já preenchido do formulário.

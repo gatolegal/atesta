@@ -111,3 +111,21 @@ func TestEmissaoPorLink_CartaoComDocumentoParaCopiar(t *testing.T) {
 		t.Errorf("intruso viu o cartão com o CPF: %d", resp.StatusCode)
 	}
 }
+
+// Risco: o botão do nascimento aparecer vazio, sumir de quem precisa dele, ou a
+// tela oferecer o e-mail a um site que não o pede.
+func TestEmissaoPorLink_SoOfereceCopiarOQueOSitePede(t *testing.T) {
+	a := novoAmbiente(t, "", &testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "nasc"}, PedeNascimento: true},
+		&testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "email"}, PedeEmail: true})
+	c := a.cliente(t)
+	a.entrar(t, c)
+	for cod, quer := range map[string][2]bool{"nasc": {true, false}, "email": {false, true}} {
+		c.post(t, "/conectores", url.Values{"conector": {cod}})
+		_, html := c.get(t, a.pedir(t, c))
+		// Escondido até o navegador achar a data: o servidor não a conhece.
+		nascimento := strings.Contains(html, `data-nascimento-de="52998224725" data-copiar="" data-rotulo="Nascimento" hidden>`)
+		if got := [2]bool{nascimento, strings.Contains(html, "Copiar meu e-mail")}; got != quer {
+			t.Errorf("%s: [nascimento e-mail] = %v; esperado %v", cod, got, quer)
+		}
+	}
+}

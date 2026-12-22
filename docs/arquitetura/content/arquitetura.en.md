@@ -27,7 +27,7 @@ flowchart TB
   subgraph ext["THIRD PARTIES"]
     ia["Document-reading<br/>AI"]
     tst["Portals with captcha<br/>(TST and TRT2)"]
-    fisico["TRT2 (paper cases)<br/>and CJF sites"]
+    fisico["TRT2 (paper cases), CJF<br/>and Federal Revenue sites"]
     outros["Other portals<br/>(next connectors)"]
     caixa(["Lawyer's<br/>mailbox"])
   end

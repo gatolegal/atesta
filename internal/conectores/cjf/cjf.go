@@ -62,7 +62,7 @@ func (c *Conector) Roteiro(cons consultado.Consultado) aplicacao.RoteiroPortal {
 		colar = "Marque CNPJ, cole o número e informe o seu e-mail nos dois campos."
 	}
 	return aplicacao.RoteiroPortal{
-		URL: c.urlBase + "/#/solicitacao-certidao", Orgao: "CJF",
+		URL: c.urlBase + "/#/solicitacao-certidao", Orgao: "o CJF",
 		Passos: []string{
 			"Em Tipo de certidão, escolha Cível.",
 			"Em Órgãos, toque na caixa do topo para desmarcar todos e marque só o Tribunal Regional Federal da 3ª Região. Os outros podem atrasar a certidão em horas.",
@@ -70,7 +70,8 @@ func (c *Conector) Roteiro(cons consultado.Consultado) aplicacao.RoteiroPortal {
 			"Toque em Solicitar certidão. O PDF baixa sozinho e também chega ao seu e-mail; se não baixar, aguarde o e-mail do CJF.",
 			"Para a criminal, só depois que a cível chegar: troque o tipo e solicite de novo.",
 		},
-		Aviso: "Se aparecer “Já existe uma solicitação em andamento”, espere a certidão anterior chegar ao seu e-mail, o que pode levar até 6 horas. O CJF aceita um pedido por vez para cada CPF ou CNPJ.",
+		PedeEmail: true,
+		Aviso:     "Se aparecer “Já existe uma solicitação em andamento”, espere a certidão anterior chegar ao seu e-mail, o que pode levar até 6 horas. O CJF aceita um pedido por vez para cada CPF ou CNPJ.",
 	}
 }
 

@@ -41,14 +41,15 @@
 {{range $.Roteiros}}
 <section class="formulario portal">
   <h2>{{.Nome}}</h2>
-  <p class="apoio">Esta certidão é pedida por você, no site do {{.Orgao}}, que não aceita os dados já preenchidos. Para colar lá: <strong class="documento">{{$.Pedido.Consultado.Documento.Formatado}}</strong></p>
+  <p class="apoio">Esta certidão é pedida por você, direto no site do órgão, que não aceita os dados já preenchidos. Para colar lá: <strong class="documento">{{$.Pedido.Consultado.Documento.Formatado}}</strong></p>
   <ol class="roteiro">{{range .Passos}}
     <li>{{.}}</li>{{end}}
   </ol>
-  <a class="primario botao" href="{{.URL}}" target="_blank" rel="noopener" data-copiar="{{$.Pedido.Consultado.Documento.Formatado}}" data-rotulo="{{$.Pedido.Consultado.Documento.Tipo}}"><span data-com-js hidden>Copiar {{$.Pedido.Consultado.Documento.Tipo}} e abrir o {{.Orgao}}</span><span data-sem-js>Abrir o {{.Orgao}}</span></a>
-  <button type="button" class="secundario" data-copiar="{{$.Advogado.Email}}" data-rotulo="E-mail" hidden data-com-js>Copiar meu e-mail</button>
-  <p class="apoio" role="status" data-copiado></p>
-  <p class="aviso">{{.Aviso}}</p>
+  <a class="primario botao" href="{{.URL}}" target="_blank" rel="noopener" data-copiar="{{$.Pedido.Consultado.Documento.Formatado}}" data-rotulo="{{$.Pedido.Consultado.Documento.Tipo}}"><span data-com-js hidden>Copiar {{$.Pedido.Consultado.Documento.Tipo}} e abrir {{.Orgao}}</span><span data-sem-js>Abrir {{.Orgao}}</span></a>
+  {{if .PedeNascimento}}<button type="button" class="secundario" data-nascimento-de="{{$.Pedido.Consultado.Documento.Numero}}" data-copiar="" data-rotulo="Nascimento" hidden>Copiar nascimento</button>
+  {{end}}{{if .PedeEmail}}<button type="button" class="secundario" data-copiar="{{$.Advogado.Email}}" data-rotulo="E-mail" hidden data-com-js>Copiar meu e-mail</button>
+  {{end}}  <p class="apoio" role="status" data-copiado></p>
+  {{with .Aviso}}<p class="aviso">{{.}}</p>{{end}}
 </section>
 {{end}}
 <a class="{{if or $.NoPortal (and $.AguardaCaptcha (not $.Expirado))}}secundario{{else}}primario{{end}} botao" href="/emitir">Nova emissão</a>

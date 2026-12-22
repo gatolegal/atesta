@@ -26,6 +26,7 @@ type Config struct {
 	TRT2URL         string
 	TRT2FisicoURL   string
 	CJFURL          string
+	ReceitaURL      string
 	IAConta         string // Cloudflare; sem conta e token, a tela não oferece o envio de documento
 	IAToken         string
 	IATokenVence    string // AAAA-MM-DD; vazio ou "nunca" = sem aviso
@@ -71,6 +72,7 @@ func Carregar(getenv func(string) string) (Config, error) {
 		TRT2URL:         ler("TRT2_URL", "https://pje.trt2.jus.br"),
 		TRT2FisicoURL:   ler("TRT2_FISICO_URL", "https://aplicacoes10.trt2.jus.br"),
 		CJFURL:          ler("CJF_URL", "https://certidao-unificada.cjf.jus.br"),
+		ReceitaURL:      ler("RECEITA_URL", "https://servicos.receitafederal.gov.br"),
 		IAConta:         ler("IA_CONTA", ""),
 		IAToken:         ler("IA_TOKEN", ""),
 		IATokenVence:    ler("IA_TOKEN_VENCE", ""),

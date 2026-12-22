@@ -23,6 +23,7 @@ import (
 	"github.com/gatolegal/atesta/internal/aplicacao/extracao"
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
 	"github.com/gatolegal/atesta/internal/conectores/cjf"
+	"github.com/gatolegal/atesta/internal/conectores/receita"
 	"github.com/gatolegal/atesta/internal/conectores/trt2"
 	"github.com/gatolegal/atesta/internal/conectores/trt2fisico"
 	"github.com/gatolegal/atesta/internal/conectores/tst"
@@ -72,6 +73,7 @@ func Catalogo(cfg configuracao.Config) *aplicacao.Catalogo {
 		trt2.Novo(clientePortais(cfg.URLBase), cfg.TRT2URL, time.Now),
 		trt2fisico.Novo(cfg.TRT2FisicoURL),
 		cjf.Novo(cfg.CJFURL),
+		receita.Novo(cfg.ReceitaURL),
 	)
 }
 
