@@ -114,7 +114,7 @@
     });
   }
 
-  function chaveNome(documento) { return "nome:" + documento.toUpperCase().replace(/[^0-9A-Z]/g, ""); }
+  function chave(campo, documento) { return campo + ":" + documento.toUpperCase().replace(/[^0-9A-Z]/g, ""); }
 
   document.querySelectorAll("[data-ler-documento]").forEach(function (bloco) {
     var arquivo = bloco.querySelector("input[type=file]");
@@ -157,9 +157,10 @@
           }
           if (campo.value !== antes) { avisar("Lemos " + d.documento + ", mas mantivemos o que você digitou." + titular, "aviso"); return; }
           campo.value = d.documento;
-          // Só neste navegador, para preencher o formulário do tribunal.
-          if (d.nome) { sessionStorage.setItem(chaveNome(d.documento), d.nome); }
-          avisar("Confira com o documento antes de emitir: " + d.documento + "." + titular, "sucesso");
+          // Só nesta aba, para a emissão no site do órgão.
+          if (d.nome) { sessionStorage.setItem(chave("nome", d.documento), d.nome); }
+          if (d.nascimento) { sessionStorage.setItem(chave("nascimento", d.documento), d.nascimento); }
+          avisar("Confira com o documento antes de emitir: " + d.documento + "." + titular + (d.nascimento ? " Nascimento: " + d.nascimento + "." : ""), "sucesso");
         })
         .catch(function (e) {
           // Só os erros criados aqui têm texto para a pessoa; os do navegador, não.
@@ -177,7 +178,7 @@
 
   document.querySelectorAll("form[data-documento]").forEach(function (form) {
     var nome = form.querySelector("[data-nome]");
-    if (nome.value === "") { nome.value = sessionStorage.getItem(chaveNome(form.getAttribute("data-documento"))) || ""; }
+    if (nome.value === "") { nome.value = sessionStorage.getItem(chave("nome", form.getAttribute("data-documento"))) || ""; }
   });
 
   // Cópia síncrona: o link abre outra aba no mesmo toque, e a API assíncrona

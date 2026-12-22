@@ -40,10 +40,10 @@ func TestExtrair_Imagem(t *testing.T) {
 				t.Errorf("corpo sem %s: %s", trecho, corpo)
 			}
 		}
-		_, _ = io.WriteString(w, resposta("```json\n{\"documento\":\"529.982.247-25\",\"nome\":\"ANA\"}\n```"))
+		_, _ = io.WriteString(w, resposta("```json\n{\"documento\":\"529.982.247-25\",\"nome\":\"ANA\",\"nascimento\":\"14/03/1981\"}\n```"))
 	})
 	d, err := c.Extrair(context.Background(), aplicacao.Arquivo{Tipo: "image/png", Conteudo: []byte("abc")})
-	if err != nil || d != (aplicacao.DadosExtraidos{Documento: "529.982.247-25", Nome: "ANA"}) {
+	if err != nil || d != (aplicacao.DadosExtraidos{Documento: "529.982.247-25", Nome: "ANA", Nascimento: "14/03/1981"}) {
 		t.Errorf("%+v, %v", d, err)
 	}
 }

@@ -33,7 +33,7 @@ the website.
 | SSM Parameter Store (standard) | URL and origin secret | US$ 0.00 | US$ 0.00 |
 | S3 (Terraform state) | Deploy | < US$ 0.01 | < US$ 0.01 |
 | IAM, GitHub OIDC | Permissions and keyless deploy | US$ 0.00 | US$ 0.00 |
-| Document-reading AI (Cloudflare Workers AI) | Optional: reads CPF/CNPJ and name | US$ 0.00 | US$ 0.00 |
+| Document-reading AI (Cloudflare Workers AI) | Optional: reads CPF/CNPJ, name and date of birth | US$ 0.00 | US$ 0.00 |
 | GitHub Actions and Pages | CI, deploy, this site | US$ 0.00 | US$ 0.00 |
 | **Estimated total** | | **~ US$ 0.03** | **~ US$ 0.22** |
 

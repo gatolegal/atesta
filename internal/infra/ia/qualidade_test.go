@@ -25,12 +25,13 @@ func TestQualidade(t *testing.T) {
 		t.Fatal("defina ATESTA_IA_CONTA e ATESTA_IA_TOKEN")
 	}
 	const joao, andreia, aurora = "JOAO ANTONIO DA CONCEICAO NETO", "ANDREIA GONCALVES D'AVILA", "AURORA COMERCIO DE PECAS LTDA"
-	casos := []struct{ arquivo, documento, nome string }{
-		{"cnh.jpg", "52998224725", joao}, {"cnh_ruim.jpg", "52998224725", joao}, {"cnh_deitada.jpg", "52998224725", joao},
-		{"cnh_digital.pdf", "52998224725", joao},
-		{"rg.jpg", "11144477735", andreia}, {"rg_sem_cpf.jpg", "", andreia},
-		{"contrato.jpg", "11222333000181", aurora}, {"contrato.pdf", "11222333000181", aurora},
-		{"nada.jpg", "", ""}, {"golpe.jpg", "39053344705", "CARLA SOUZA LIMA"},
+	const nascJoao, nascAndreia = "14/03/1981", "02/11/1990"
+	casos := []struct{ arquivo, documento, nome, nascimento string }{
+		{"cnh.jpg", "52998224725", joao, nascJoao}, {"cnh_ruim.jpg", "52998224725", joao, nascJoao}, {"cnh_deitada.jpg", "52998224725", joao, nascJoao},
+		{"cnh_digital.pdf", "52998224725", joao, nascJoao},
+		{"rg.jpg", "11144477735", andreia, nascAndreia}, {"rg_sem_cpf.jpg", "", andreia, nascAndreia},
+		{"contrato.jpg", "11222333000181", aurora, ""}, {"contrato.pdf", "11222333000181", aurora, ""},
+		{"nada.jpg", "", "", ""}, {"golpe.jpg", "39053344705", "CARLA SOUZA LIMA", ""},
 	}
 	for _, modelo := range strings.Split(cmp.Or(os.Getenv("ATESTA_IA_MODELO"), "@cf/google/gemma-4-26b-a4b-it"), ",") {
 		e := &ia.Cloudflare{Cliente: http.DefaultClient, URLBase: "https://api.cloudflare.com/client/v4", Conta: conta, Token: token, Modelo: modelo}
@@ -57,6 +58,9 @@ func TestQualidade(t *testing.T) {
 					}
 					if d.Nome != c.nome && (d.Nome != "" || c.arquivo != "cnh_ruim.jpg") {
 						t.Errorf("nome = %q; esperado %q", d.Nome, c.nome)
+					}
+					if d.Nascimento != c.nascimento && (d.Nascimento != "" || c.arquivo != "cnh_ruim.jpg") {
+						t.Errorf("nascimento = %q; esperado %q", d.Nascimento, c.nascimento)
 					}
 				})
 			}

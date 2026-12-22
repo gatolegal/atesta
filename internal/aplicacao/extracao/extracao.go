@@ -1,4 +1,4 @@
-// Package extracao lê o CPF ou CNPJ e o nome do titular em um documento
+// Package extracao lê o CPF ou CNPJ, o nome e o nascimento do titular em um documento
 // enviado pelo advogado. É um atalho para a digitação: quem confirma os dados
 // é sempre o advogado, e nada do arquivo é guardado.
 package extracao
@@ -52,8 +52,9 @@ type Servico struct {
 	Log       *slog.Logger
 }
 
-// Dados é o que foi lido. Documento só vem preenchido se os dígitos conferem.
-type Dados struct{ Documento, Nome string }
+// Dados é o que foi lido. Documento só vem preenchido se os dígitos conferem, e
+// Nascimento (dd/mm/aaaa), só junto de um CPF.
+type Dados struct{ Documento, Nome, Nascimento string }
 
 // Ler confere o arquivo, chama a IA e valida a resposta, que é só um palpite:
 // o modelo pode errar, e o documento pode trazer texto feito para enganá-lo.
@@ -73,8 +74,11 @@ func (s *Servico) Ler(ctx context.Context, adv advogado.Advogado, conteudo []byt
 	doc, err := documento.Novo(lido.Documento)
 	if err == nil {
 		d.Documento = doc.Formatado()
+		if doc.EhPessoaFisica() {
+			d.Nascimento = limparNascimento(lido.Nascimento, time.Now())
+		}
 	}
-	s.Log.InfoContext(ctx, "documento lido", "evento", "extracao", "tipo", tipo, "com_documento", d.Documento != "", "com_nome", d.Nome != "")
+	s.Log.InfoContext(ctx, "documento lido", "evento", "extracao", "tipo", tipo, "com_documento", d.Documento != "", "com_nome", d.Nome != "", "com_nascimento", d.Nascimento != "")
 	if d == (Dados{}) {
 		return d, ErrNadaEncontrado
 	}
@@ -97,6 +101,16 @@ func (s *Servico) permitir(ctx context.Context, adv advogado.Advogado) error {
 		}
 	}
 	return nil
+}
+
+// limparNascimento descarta o que não é uma data possível de nascimento (a
+// validade da CNH, por exemplo, costuma estar no futuro).
+func limparNascimento(data string, agora time.Time) string {
+	t, err := time.Parse("02/01/2006", strings.TrimSpace(data))
+	if err != nil || t.Year() < 1900 || t.After(agora) {
+		return ""
+	}
+	return t.Format("02/01/2006")
 }
 
 func limparNome(nome string) string {

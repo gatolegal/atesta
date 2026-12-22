@@ -186,7 +186,7 @@ type Arquivo struct {
 }
 
 // DadosExtraidos é o palpite da IA, ainda sem validação. Campo vazio = não achou.
-type DadosExtraidos struct{ Documento, Nome string }
+type DadosExtraidos struct{ Documento, Nome, Nascimento string }
 
 // ExtratorDocumentos lê quem é o titular de um documento.
 type ExtratorDocumentos interface {

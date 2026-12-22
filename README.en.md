@@ -49,7 +49,7 @@ download and by e-mail (within 6 hours), outside the Atesta e-mail.
 
 ## Reading documents with AI
 
-Optional: fills in the CPF/CNPJ and the name from an ID card, driver's licence, CNPJ card or articles of
+Optional: fills in the CPF/CNPJ, the name and the date of birth from an ID card, driver's licence, CNPJ card or articles of
 association. Typing is always available, and the screen does not offer the upload when the AI is not configured.
 
 - **Zero cost:** Cloudflare Workers AI on the free plan (10,000 neurons a day). Once used up, the API refuses

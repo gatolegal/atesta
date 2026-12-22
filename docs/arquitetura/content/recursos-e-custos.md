@@ -33,7 +33,7 @@ Premissas por pedido: 1,5 e-mail (o das certidões e, em média, meio link de ac
 | SSM Parameter Store (padrão) | URL e segredo de origem | US$ 0,00 | US$ 0,00 |
 | S3 (estado do Terraform) | Deploy | < US$ 0,01 | < US$ 0,01 |
 | IAM, OIDC do GitHub | Permissões e deploy sem chaves | US$ 0,00 | US$ 0,00 |
-| IA de leitura de documentos (Cloudflare Workers AI) | Opcional: lê CPF/CNPJ e nome | US$ 0,00 | US$ 0,00 |
+| IA de leitura de documentos (Cloudflare Workers AI) | Opcional: lê CPF/CNPJ, nome e nascimento | US$ 0,00 | US$ 0,00 |
 | GitHub Actions e Pages | CI, deploy, este site | US$ 0,00 | US$ 0,00 |
 | **Total estimado** | | **~ US$ 0,03** | **~ US$ 0,22** |
 

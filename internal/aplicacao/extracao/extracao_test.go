@@ -35,6 +35,12 @@ func TestLer_SoDevolveDocumentoValido(t *testing.T) {
 	}{
 		"completo":               {aplicacao.DadosExtraidos{Documento: "52998224725", Nome: " JOSÉ  D'ÁVILA "}, extracao.Dados{Documento: "529.982.247-25", Nome: "JOSÉ D'ÁVILA"}, nil},
 		"dígito trocado":         {aplicacao.DadosExtraidos{Documento: "529.982.247-26", Nome: "JOSÉ"}, extracao.Dados{Nome: "JOSÉ"}, nil},
+		"com nascimento":         {aplicacao.DadosExtraidos{Documento: "52998224725", Nascimento: "14/03/1981"}, extracao.Dados{Documento: "529.982.247-25", Nascimento: "14/03/1981"}, nil},
+		"validade da CNH":        {aplicacao.DadosExtraidos{Documento: "52998224725", Nascimento: "22/08/2091"}, extracao.Dados{Documento: "529.982.247-25"}, nil},
+		"data que não existe":    {aplicacao.DadosExtraidos{Documento: "52998224725", Nascimento: "31/02/1981"}, extracao.Dados{Documento: "529.982.247-25"}, nil},
+		"data com instrução":     {aplicacao.DadosExtraidos{Documento: "52998224725", Nascimento: "14/03/1981 <b>"}, extracao.Dados{Documento: "529.982.247-25"}, nil},
+		"abertura de empresa":    {aplicacao.DadosExtraidos{Documento: "11222333000181", Nascimento: "14/03/1981"}, extracao.Dados{Documento: "11.222.333/0001-81"}, nil},
+		"nascimento sem CPF":     {aplicacao.DadosExtraidos{Nascimento: "14/03/1981"}, extracao.Dados{}, extracao.ErrNadaEncontrado},
 		"RG no lugar do CPF":     {aplicacao.DadosExtraidos{Documento: "28.415.903-7"}, extracao.Dados{}, extracao.ErrNadaEncontrado},
 		"resposta com instrução": {aplicacao.DadosExtraidos{Nome: "<script>alert(1)</script>"}, extracao.Dados{}, extracao.ErrNadaEncontrado},
 		"nome enorme":            {aplicacao.DadosExtraidos{Nome: strings.Repeat("A", 300)}, extracao.Dados{}, extracao.ErrNadaEncontrado},
@@ -95,13 +101,13 @@ func TestLer_LimiteDoDia(t *testing.T) {
 	}
 }
 
-// Risco (LGPD): CPF ou nome do consultado ficar 30 dias nos logs.
+// Risco (LGPD): CPF, nome ou nascimento do consultado ficar 30 dias nos logs.
 func TestLer_NaoRegistraDadosPessoais(t *testing.T) {
-	s, log := novo(&testes.ExtratorFalso{Dados: aplicacao.DadosExtraidos{Documento: "529.982.247-25", Nome: "ANA SOUZA"}})
+	s, log := novo(&testes.ExtratorFalso{Dados: aplicacao.DadosExtraidos{Documento: "529.982.247-25", Nome: "ANA SOUZA", Nascimento: "14/03/1981"}})
 	if _, err := s.Ler(context.Background(), adv, jpeg); err != nil {
 		t.Fatal(err)
 	}
-	if l := log.String(); strings.Contains(l, "529") || strings.Contains(l, "SOUZA") {
+	if l := log.String(); strings.Contains(l, "529") || strings.Contains(l, "SOUZA") || strings.Contains(l, "1981") {
 		t.Errorf("log com dado pessoal: %s", l)
 	}
 }

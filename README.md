@@ -46,7 +46,7 @@ e MS). O CJF entrega a certidão ao advogado, por download e por e-mail (em até
 
 ## Leitura de documento com IA
 
-Opcional: preenche o CPF/CNPJ e o nome a partir de RG, CNH, cartão CNPJ ou contrato social. Digitar continua
+Opcional: preenche o CPF/CNPJ, o nome e a data de nascimento a partir de RG, CNH, cartão CNPJ ou contrato social. Digitar continua
 sempre disponível, e a tela nem oferece o envio se a IA não estiver configurada.
 
 - **Custo zero:** Cloudflare Workers AI no plano gratuito (10 mil neurons por dia). Acabou a cota, a API recusa

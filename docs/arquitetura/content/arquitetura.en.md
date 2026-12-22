@@ -133,7 +133,8 @@ reachable from the internet at all (*network*), or reachable only with credentia
 | TRT2 certificate portal (PJe) | Web Lambda | Public API without sign-in; needs a captcha solved by the lawyer. Returns a web page, and Atesta generates the PDF |
 | TRT2 site (paper cases) | The lawyer's browser | Refuses programs: Atesta only builds the form with the document number. The PDF never goes through our servers, the name goes straight from the browser and the email only carries the link |
 | CJF site (3rd Region Federal Justice) | The lawyer's browser | Only accepts requests made on its own site: Atesta copies the document number, opens the link (no data in it) and shows the steps. CJF delivers the certificate straight to the lawyer |
-| Document-reading AI (Cloudflare Workers AI) | Web Lambda | Optional. Receives the file sent by the lawyer and returns the CPF/CNPJ and name for them to check. Free plan, which refuses once the quota is used up. May process outside Brazil |
+| Federal Revenue site (federal tax debts, with PGFN) | The lawyer's browser | Requires its own captcha: Atesta copies the document number, opens the link (no data in it) and shows the steps. The PDF downloads to the lawyer's device |
+| Document-reading AI (Cloudflare Workers AI) | Web Lambda | Optional. Receives the file sent by the lawyer and returns the CPF/CNPJ, name and date of birth for them to check. Free plan, which refuses once the quota is used up. May process outside Brazil |
 | Lawyer's mailbox | SES | Delivers the sign-in link and the certificates |
 | Domain DNS provider | Operator (by hand) | Records for the domain, the certificate and email |
 | GitHub Actions | Operator | CI, deploy with approval and publishing this site |
