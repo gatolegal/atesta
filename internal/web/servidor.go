@@ -504,13 +504,14 @@ func (s *Servidor) verPedido(w http.ResponseWriter, r *http.Request, adv advogad
 		return
 	}
 	aguarda := s.Emissao.AguardaCaptcha(p)
-	formularios := s.formulariosPortal(p)
-	// Com formulário na tela, recarregar apagaria o nome digitado: o app.js
-	// atualiza só o andamento.
+	formularios, roteiros := s.emissoesNoPortal(p)
+	noPortal := len(formularios)+len(roteiros) > 0
+	// Com cartão de tribunal na tela, recarregar apagaria o nome digitado ou o
+	// aviso de copiado: o app.js atualiza só o andamento.
 	andando := p.EnviadoEm == nil && !aguarda
 	s.renderizar(w, r, http.StatusOK, "pedido", dados{
 		"Titulo": "Pedido", "Advogado": adv, "Pedido": p, "AguardaCaptcha": aguarda, "Expirado": s.Emissao.Expirado(p),
-		"Formularios": formularios, "Atualizar": andando && len(formularios) == 0, "AtualizarAndamento": andando && len(formularios) > 0,
+		"Formularios": formularios, "Roteiros": roteiros, "NoPortal": noPortal, "Atualizar": andando && !noPortal, "AtualizarAndamento": andando && noPortal,
 	})
 }
 
@@ -519,19 +520,26 @@ type formularioTela struct {
 	aplicacao.FormularioPortal
 }
 
-// formulariosPortal monta os formulários das certidões que o próprio advogado emite.
-func (s *Servidor) formulariosPortal(p *pedido.Pedido) []formularioTela {
-	var lista []formularioTela
+type roteiroTela struct {
+	Nome string
+	aplicacao.RoteiroPortal
+}
+
+// emissoesNoPortal monta os cartões das certidões que o próprio advogado emite.
+func (s *Servidor) emissoesNoPortal(p *pedido.Pedido) (formularios []formularioTela, roteiros []roteiroTela) {
 	for _, e := range p.Emissoes {
 		if e.Situacao != pedido.NoPortal {
 			continue
 		}
 		c, _ := s.Catalogo.Buscar(e.Conector)
-		if portal, ok := c.(aplicacao.ConectorNoPortal); ok {
-			lista = append(lista, formularioTela{Nome: portal.Nome(), FormularioPortal: portal.Formulario(p.Consultado)})
+		switch portal := c.(type) {
+		case aplicacao.ConectorNoPortal:
+			formularios = append(formularios, formularioTela{Nome: portal.Nome(), FormularioPortal: portal.Formulario(p.Consultado)})
+		case aplicacao.ConectorPorLink:
+			roteiros = append(roteiros, roteiroTela{Nome: portal.Nome(), RoteiroPortal: portal.Roteiro(p.Consultado)})
 		}
 	}
-	return lista
+	return formularios, roteiros
 }
 
 // --- conectores

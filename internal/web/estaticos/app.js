@@ -180,6 +180,33 @@
     if (nome.value === "") { nome.value = sessionStorage.getItem(chaveNome(form.getAttribute("data-documento"))) || ""; }
   });
 
+  // Cópia síncrona: o link abre outra aba no mesmo toque, e a API assíncrona
+  // falha quando esta página perde o foco.
+  function copiar(texto) {
+    var area = document.createElement("textarea"), foco = document.activeElement, ok = false;
+    area.value = texto;
+    area.readOnly = true; // não abre o teclado do celular
+    area.className = "fora-da-tela";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, texto.length);
+    try { ok = document.execCommand("copy"); } catch (e) { /* o texto está na tela */ }
+    area.remove();
+    if (foco) { foco.focus({ preventScroll: true }); }
+    return ok;
+  }
+
+  document.querySelectorAll("[data-com-js]").forEach(function (e) { e.hidden = false; });
+  document.querySelectorAll("[data-sem-js]").forEach(function (e) { e.hidden = true; });
+  document.querySelectorAll("[data-copiar]").forEach(function (alvo) {
+    alvo.addEventListener("click", function () {
+      var texto = alvo.getAttribute("data-copiar"), rotulo = alvo.getAttribute("data-rotulo");
+      alvo.closest(".portal").querySelector("[data-copiado]").textContent = copiar(texto)
+        ? rotulo + " copiado: " + texto
+        : "Não foi possível copiar. Digite no site: " + texto;
+    });
+  });
+
   // Pedido em andamento com um formulário na tela: troca só o andamento, para
   // não apagar o nome que o advogado está digitando.
   function atualizarAndamento() {

@@ -64,6 +64,11 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 .etapa { margin: 0 0 .25rem; color: var(--apoio); font-weight: 600; }
 .portal { margin-top: 1rem; }
 .portal h2 { font-size: 1.1rem; line-height: 1.3; margin: 0; color: var(--marinho); }
+.roteiro { margin: .25rem 0; padding-left: 1.3rem; }
+.roteiro li { margin: .35rem 0; }
+.documento { white-space: nowrap; }
+[data-copiado]:empty { display: none; }
+.fora-da-tela { position: fixed; top: 0; left: -9999px; font-size: 16px; }
 .envio { border-bottom: 1px solid var(--borda); padding-bottom: 1rem; margin-bottom: .5rem; }
 .envio input { width: 100%; font: inherit; margin: .4rem 0; }
 .envio input::file-selector-button { font: inherit; padding: .6rem .9rem; margin-right: .75rem; border: 1px solid var(--borda); border-radius: 10px; background: #fff; color: var(--marinho); }

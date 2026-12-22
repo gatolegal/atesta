@@ -15,14 +15,14 @@
 {{if .SoNoPortal}}
 <p class="apoio">O link desta página também vai para <strong>{{$.Advogado.Email}}</strong>, caso prefira emitir depois.</p>
 {{else if .EnviadoEm}}
-<p class="sucesso">Enviamos {{if $.Formularios}}o resultado das outras certidões{{else}}tudo{{end}} para <strong>{{$.Advogado.Email}}</strong> em {{dataHora .EnviadoEm}}.</p>
+<p class="sucesso">Enviamos {{if $.NoPortal}}o resultado das outras certidões{{else}}tudo{{end}} para <strong>{{$.Advogado.Email}}</strong> em {{dataHora .EnviadoEm}}.</p>
 {{else if $.Expirado}}
 <p class="aviso">Este pedido ficou parado por mais de 24 horas e não foi enviado. Faça uma nova emissão.</p>
 {{else if $.AguardaCaptcha}}
 <p class="aviso">O e-mail só sai depois que você responder ou pular as verificações que faltam.</p>
 <a class="primario botao" href="/pedidos/{{.ID}}/captchas">Continuar</a>
 {{else}}
-<p class="apoio">O e-mail chega para <strong>{{$.Advogado.Email}}</strong> assim que os portais responderem.{{if not $.Formularios}} Pode fechar esta tela.{{end}}</p>
+<p class="apoio">O e-mail chega para <strong>{{$.Advogado.Email}}</strong> assim que os portais responderem.{{if not $.NoPortal}} Pode fechar esta tela.{{end}}</p>
 {{end}}
 </div>
 {{range $i, $f := $.Formularios}}
@@ -38,6 +38,19 @@
   <p class="apoio">Abre em outra aba. Lá, toque em <strong>Visualizar Certidão</strong> para baixar o PDF: ele fica no seu aparelho e não vai no e-mail.</p>
 </form>
 {{end}}
-<a class="{{if or $.Formularios (and $.AguardaCaptcha (not $.Expirado))}}secundario{{else}}primario{{end}} botao" href="/emitir">Nova emissão</a>
+{{range $.Roteiros}}
+<section class="formulario portal">
+  <h2>{{.Nome}}</h2>
+  <p class="apoio">Esta certidão é pedida por você, no site do {{.Orgao}}, que não aceita os dados já preenchidos. Para colar lá: <strong class="documento">{{$.Pedido.Consultado.Documento.Formatado}}</strong></p>
+  <ol class="roteiro">{{range .Passos}}
+    <li>{{.}}</li>{{end}}
+  </ol>
+  <a class="primario botao" href="{{.URL}}" target="_blank" rel="noopener" data-copiar="{{$.Pedido.Consultado.Documento.Formatado}}" data-rotulo="{{$.Pedido.Consultado.Documento.Tipo}}"><span data-com-js hidden>Copiar {{$.Pedido.Consultado.Documento.Tipo}} e abrir o {{.Orgao}}</span><span data-sem-js>Abrir o {{.Orgao}}</span></a>
+  <button type="button" class="secundario" data-copiar="{{$.Advogado.Email}}" data-rotulo="E-mail" hidden data-com-js>Copiar meu e-mail</button>
+  <p class="apoio" role="status" data-copiado></p>
+  <p class="aviso">{{.Aviso}}</p>
+</section>
+{{end}}
+<a class="{{if or $.NoPortal (and $.AguardaCaptcha (not $.Expirado))}}secundario{{else}}primario{{end}} botao" href="/emitir">Nova emissão</a>
 {{end}}
 {{end}}

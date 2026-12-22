@@ -72,3 +72,42 @@ func TestSoEmissaoNoPortal_TelaNaoDizQueEnviou(t *testing.T) {
 		t.Error("tela diz que enviou certidões que o advogado ainda vai emitir")
 	}
 }
+
+// Risco: o cartão do tribunal que não aceita dados de fora sumir da tela,
+// levar o CPF na URL, ampliar a CSP à toa ou ser apagado pela atualização.
+func TestEmissaoPorLink_CartaoComDocumentoParaCopiar(t *testing.T) {
+	a := novoAmbiente(t, "", &testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "colar"}})
+	c := a.cliente(t)
+	a.entrar(t, c)
+	c.post(t, "/conectores", url.Values{"conector": {"colar", "novo"}})
+	caminho := a.pedir(t, c)
+
+	resp, html := c.get(t, caminho)
+	for _, trecho := range []string{
+		`href="https://colar.exemplo/#/pedir" target="_blank" rel="noopener" data-copiar="529.982.247-25"`,
+		"<li>Passo único.</li>", "Aviso do órgão.", "data-atualizar",
+	} {
+		if !strings.Contains(html, trecho) {
+			t.Errorf("cartão sem %s:\n%s", trecho, html)
+		}
+	}
+	if strings.Contains(html, `http-equiv="refresh"`) {
+		t.Error("recarregar a página apagaria o aviso de copiado")
+	}
+	if csp := resp.Header.Get("Content-Security-Policy"); strings.Contains(csp, "colar.exemplo") {
+		t.Errorf("um link não precisa de liberação na CSP: %q", csp)
+	}
+
+	if err := a.emi.Processar(context.Background(), strings.TrimPrefix(caminho, "/pedidos/")); err != nil {
+		t.Fatal(err)
+	}
+	if _, html = c.get(t, caminho); !strings.Contains(html, "colar.exemplo") || strings.Contains(html, "Enviamos tudo") {
+		t.Error("depois do e-mail, o cartão continua e a tela não diz que enviou tudo")
+	}
+
+	intruso := a.cliente(t)
+	a.entrarComo(t, intruso, "bia@adv.br")
+	if resp, html = intruso.get(t, caminho); resp.StatusCode != http.StatusNotFound || strings.Contains(html, "529.982.247-25") {
+		t.Errorf("intruso viu o cartão com o CPF: %d", resp.StatusCode)
+	}
+}

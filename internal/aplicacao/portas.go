@@ -35,8 +35,8 @@ type TipoDesafio int
 const (
 	SemDesafio TipoDesafio = iota
 	DesafioCaptcha
-	// EmissaoNoPortal: o portal não atende programas; o advogado emite no site,
-	// com os dados já preenchidos, e o PDF fica com ele.
+	// EmissaoNoPortal: o portal não atende programas; o advogado emite no site
+	// (ConectorNoPortal ou ConectorPorLink) e o PDF fica com ele.
 	EmissaoNoPortal
 )
 
@@ -74,7 +74,8 @@ type ConectorComDesafio interface {
 	NovoDesafio(ctx context.Context, c consultado.Consultado) (Desafio, error)
 }
 
-// ConectorNoPortal é implementado pelos conectores com Desafio() == EmissaoNoPortal.
+// ConectorNoPortal é implementado pelos conectores com Desafio() ==
+// EmissaoNoPortal cujo site aceita o formulário já preenchido.
 // O servidor nunca chama Emitir: o navegador do advogado envia o formulário.
 type ConectorNoPortal interface {
 	Conector
@@ -89,6 +90,22 @@ type FormularioPortal struct {
 	Orgao     string // sigla para o botão, ex.: "TRT2"
 	Campos    []CampoPortal
 	CampoNome string // o advogado confere o nome, que vai direto do navegador
+}
+
+// ConectorPorLink é implementado pelos conectores com Desafio() ==
+// EmissaoNoPortal cujo site não aceita dados de fora: o advogado abre o link e
+// cola o documento.
+type ConectorPorLink interface {
+	Conector
+	Roteiro(c consultado.Consultado) RoteiroPortal
+}
+
+// RoteiroPortal orienta a emissão feita à mão no site do tribunal.
+type RoteiroPortal struct {
+	URL    string // sem dados do consultado
+	Orgao  string // sigla para o botão, ex.: "CJF"
+	Passos []string
+	Aviso  string
 }
 
 // CampoPortal é um campo já preenchido do formulário.
