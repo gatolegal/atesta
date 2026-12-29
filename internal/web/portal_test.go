@@ -129,3 +129,25 @@ func TestEmissaoPorLink_SoOfereceCopiarOQueOSitePede(t *testing.T) {
 		}
 	}
 }
+
+// Risco: com vários portais, a pessoa não achar a certidão que falta: cartões
+// sem nome ou situação no título, todos abertos, ou repetidos na lista de cima.
+func TestVariosPortais_UmaLinhaPorCertidao(t *testing.T) {
+	a := novoAmbiente(t, "", conectorFisico(), &testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "colar"}})
+	c := a.cliente(t)
+	a.entrar(t, c)
+	c.post(t, "/conectores", url.Values{"conector": {"fisico", "colar", "novo"}})
+	_, html := c.get(t, a.pedir(t, c))
+	cartoes := regexp.MustCompile(`<details class="portal" name="portal" data-portal="(\w+)">\s*<summary><h3>[^<]+</h3><span class="estado" data-estado>A emitir</span></summary>`).FindAllStringSubmatch(html, -1)
+	if len(cartoes) != 2 || cartoes[0][1] != "fisico" || cartoes[1][1] != "colar" {
+		t.Errorf("cartões = %v; esperado fisico e colar, fechados:\n%s", cartoes, html)
+	}
+	if n := strings.Count(html, `<li class="situacao-`); n != 1 {
+		t.Errorf("a lista de cima tem %d certidões; esperado só a que o Atesta emite", n)
+	}
+
+	c.post(t, "/conectores", url.Values{"conector": {"colar"}})
+	if _, html = c.get(t, a.pedir(t, c)); !strings.Contains(html, `data-portal="colar" open>`) {
+		t.Error("com um cartão só, ele já deve vir aberto")
+	}
+}

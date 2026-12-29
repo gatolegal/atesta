@@ -56,6 +56,9 @@ The Caixa site blocks programs and takes no data from the link either: the reque
 opens the site and shows the steps. There is no download; the lawyer saves the certificate as a PDF from the print
 dialog.
 
+On the request page, each certificate the lawyer issues takes one line with its status: to issue, site opened or
+issued. Atesta cannot see the official site, so the lawyer marks "Já emiti" (already issued). This stays only in that browser.
+
 ### Federal Revenue/PGFN: paid path
 
 For the commercial phase, SERPRO's official API, [Consulta CND](https://loja.serpro.gov.br/product/consultacnd),

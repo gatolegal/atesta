@@ -3,15 +3,17 @@
 <div id="andamento"{{if $.AtualizarAndamento}} data-atualizar{{end}}>
 <h1>{{if .SoNoPortal}}Falta emitir no site do órgão{{else if .EnviadoEm}}Certidões enviadas{{else if $.Expirado}}Pedido expirado{{else if $.AguardaCaptcha}}Falta a verificação dos portais{{else}}Emitindo certidões…{{end}}</h1>
 <p>{{.Consultado.Documento.Tipo}} {{.Consultado.Documento.Mascarado}} · {{dataHora .CriadoEm}}</p>
+{{if not .SoNoPortal}}
 <ul class="lista">
-  {{range .Emissoes}}
+  {{range .Emissoes}}{{if ne .Situacao "no-portal"}}
   <li class="situacao-{{.Situacao}}">
     <span>{{nomeConector $.Catalogo .Conector}}</span>
     <strong>{{if and $.AguardaCaptcha (eq .Situacao "pendente")}}Aguardando{{else}}{{situacao .Situacao}}{{end}}</strong>
     {{if .Motivo}}<small>{{.Motivo}}</small>{{end}}
   </li>
-  {{end}}
+  {{end}}{{end}}
 </ul>
+{{end}}
 {{if .SoNoPortal}}
 <p class="apoio">O link desta página também vai para <strong>{{$.Advogado.Email}}</strong>, caso prefira emitir depois.</p>
 {{else if .EnviadoEm}}
@@ -25,9 +27,15 @@
 <p class="apoio">O e-mail chega para <strong>{{$.Advogado.Email}}</strong> assim que os portais responderem.{{if not $.NoPortal}} Pode fechar esta tela.{{end}}</p>
 {{end}}
 </div>
+{{if $.NoPortal}}
+<section class="a-emitir" data-pedido="{{.ID}}">
+<h2>{{if .SoNoPortal}}Suas certidões{{else}}Você emite no site do órgão{{end}}</h2>
+<p class="apoio" role="status" data-progresso></p>
 {{range $i, $f := $.Formularios}}
-<form method="post" action="{{.URL}}" target="_blank" rel="noopener" class="formulario portal" autocomplete="off" data-documento="{{$.Pedido.Consultado.Documento.Numero}}">
-  <h2>{{.Nome}}</h2>
+<details class="portal" name="portal" data-portal="{{.Codigo}}"{{if $.CartaoUnico}} open{{end}}>
+<summary><h3>{{.Curto}}</h3><span class="estado" data-estado>A emitir</span></summary>
+<form method="post" action="{{.URL}}" target="_blank" rel="noopener" class="corpo" autocomplete="off" data-documento="{{$.Pedido.Consultado.Documento.Numero}}">
+  <p><strong>{{.Nome}}</strong></p>
   <p class="apoio">Esta certidão é emitida por você, no site do tribunal. O CPF ou CNPJ já vai preenchido.</p>
   {{range .Campos}}<input type="hidden" name="{{.Nome}}" value="{{.Valor}}">
   {{end}}
@@ -36,11 +44,15 @@
   <p class="apoio" id="ajuda-{{$i}}">Digite como está no cadastro, sem abreviar: um nome diferente pode esconder processos antigos. O nome vai direto ao tribunal; o Atesta não o guarda.</p>
   <button type="submit" class="primario">Emitir no site do {{.Orgao}}</button>
   <p class="apoio">Abre em outra aba. Lá, toque em <strong>Visualizar Certidão</strong> para baixar o PDF: ele fica no seu aparelho e não vai no e-mail.</p>
+  <button type="button" class="secundario" data-concluir hidden>Já emiti esta certidão</button>
 </form>
+</details>
 {{end}}
 {{range $.Roteiros}}
-<section class="formulario portal">
-  <h2>{{.Nome}}</h2>
+<details class="portal" name="portal" data-portal="{{.Codigo}}"{{if $.CartaoUnico}} open{{end}}>
+<summary><h3>{{.Curto}}</h3><span class="estado" data-estado>A emitir</span></summary>
+<div class="corpo">
+  <p><strong>{{.Nome}}</strong></p>
   <p class="apoio">Esta certidão é pedida por você, direto no site do órgão, que não aceita os dados já preenchidos. Para colar lá: <strong class="documento">{{$.Pedido.Consultado.Documento.Formatado}}</strong></p>
   <ol class="roteiro">{{range .Passos}}
     <li>{{.}}</li>{{end}}
@@ -50,6 +62,10 @@
   {{end}}{{if .PedeEmail}}<button type="button" class="secundario" data-copiar="{{$.Advogado.Email}}" data-rotulo="E-mail" hidden data-com-js>Copiar meu e-mail</button>
   {{end}}  <p class="apoio" role="status" data-copiado></p>
   {{with .Aviso}}<p class="aviso">{{.}}</p>{{end}}
+  <button type="button" class="secundario" data-concluir hidden>Já emiti esta certidão</button>
+</div>
+</details>
+{{end}}
 </section>
 {{end}}
 <a class="{{if or $.NoPortal (and $.AguardaCaptcha (not $.Expirado))}}secundario{{else}}primario{{end}} botao" href="/emitir">Nova emissão</a>

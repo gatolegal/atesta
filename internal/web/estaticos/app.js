@@ -215,6 +215,96 @@
     });
   });
 
+  // O que o advogado já abriu, copiou e emitiu em cada portal. O Atesta não vê o
+  // site do órgão: "emitida" é a pessoa quem diz. Fica só neste aparelho, com o
+  // código do pedido e sem dados do consultado, para valer ao voltar à página.
+  var MAX_PEDIDOS = 20;
+  function lerMarcas() {
+    try { return JSON.parse(localStorage.getItem("emissoes")) || {}; } catch (e) { return {}; }
+  }
+  function gravarMarcas(pedido, marcas) {
+    var todas = lerMarcas();
+    delete todas[pedido]; // volta para o fim: os mais antigos saem primeiro
+    todas[pedido] = marcas;
+    Object.keys(todas).slice(0, -MAX_PEDIDOS).forEach(function (p) { delete todas[p]; });
+    try { localStorage.setItem("emissoes", JSON.stringify(todas)); } catch (e) { /* vale até sair da página */ }
+  }
+
+  document.querySelectorAll("[data-pedido]").forEach(function (secao) {
+    var pedido = secao.getAttribute("data-pedido"), marcas = lerMarcas()[pedido] || {};
+    var cartoes = Array.from(secao.querySelectorAll("[data-portal]"));
+    function marca(cartao) {
+      var codigo = cartao.getAttribute("data-portal");
+      var m = marcas[codigo] || (marcas[codigo] = {});
+      m.cliques = m.cliques || []; // registro gravado por outra versão da página
+      return m;
+    }
+    function mostrar() {
+      var feitas = 0;
+      cartoes.forEach(function (cartao) {
+        var m = marca(cartao);
+        if (m.feita) { feitas++; }
+        cartao.classList.toggle("feita", !!m.feita);
+        cartao.classList.toggle("aberta", !m.feita && !!m.aberta);
+        cartao.querySelector("[data-estado]").textContent = m.feita ? "✓ Emitida" : m.aberta ? "Site aberto" : "A emitir";
+        cartao.querySelector("[data-concluir]").textContent = m.feita ? "Desfazer: ainda não emiti" : "Já emiti esta certidão";
+        cartao.querySelectorAll("[data-rotulo]").forEach(function (b) {
+          b.classList.toggle("clicado", m.cliques.indexOf(b.getAttribute("data-rotulo")) >= 0);
+        });
+      });
+      secao.querySelector("[data-progresso]").textContent = feitas === cartoes.length
+        ? "Todas emitidas." : feitas + " de " + cartoes.length + (feitas === 1 ? " emitida" : " emitidas");
+    }
+    function salvar() { gravarMarcas(pedido, marcas); mostrar(); }
+    // Fechar o cartão de cima desloca a página: traz o título de volta à tela.
+    function trazer(cartao) {
+      var topo = cartao.querySelector("summary").getBoundingClientRect().top;
+      if (topo < 0 || topo > window.innerHeight * 0.7) { cartao.querySelector("summary").scrollIntoView(); }
+    }
+    // Navegador antigo ignora o name de <details>: fecha os outros aqui.
+    function abrir(cartao) {
+      cartoes.forEach(function (c) { c.open = c === cartao; });
+      trazer(cartao);
+    }
+    function abriuSite(cartao) {
+      var m = marca(cartao);
+      m.aberta = Date.now();
+      salvar();
+    }
+    cartoes.forEach(function (cartao, i) {
+      cartao.querySelector("summary").addEventListener("click", function (e) {
+        e.preventDefault();
+        if (cartao.open) { cartao.open = false; } else { abrir(cartao); }
+      });
+      cartao.addEventListener("submit", function () { abriuSite(cartao); });
+      cartao.querySelectorAll("[data-rotulo]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var m = marca(cartao), rotulo = b.getAttribute("data-rotulo");
+          if (m.cliques.indexOf(rotulo) < 0) { m.cliques.push(rotulo); }
+          if (b.href) { abriuSite(cartao); } else { salvar(); }
+        });
+      });
+      var concluir = cartao.querySelector("[data-concluir]");
+      concluir.hidden = false;
+      concluir.addEventListener("click", function () {
+        var m = marca(cartao);
+        m.feita = !m.feita;
+        salvar();
+        if (!m.feita) { return; }
+        // Segue para a próxima que falta, a partir desta.
+        var proxima = cartoes.slice(i + 1).concat(cartoes.slice(0, i)).find(function (c) { return !marca(c).feita; });
+        cartao.open = false;
+        if (proxima) { abrir(proxima); }
+        (proxima || cartao).querySelector("summary").focus({ preventScroll: true });
+      });
+    });
+    mostrar();
+    // O celular pode recarregar a página na volta: reabre onde a pessoa parou.
+    var ultima = cartoes.filter(function (c) { return marca(c).aberta && !marca(c).feita; })
+      .sort(function (a, b) { return marca(b).aberta - marca(a).aberta; })[0];
+    if (ultima) { abrir(ultima); }
+  });
+
   // Caixa "todos": acompanha as outras (traço = só algumas marcadas). Não tem
   // name: não vai no envio, e nada muda até a pessoa salvar.
   document.querySelectorAll("[data-marcar-todos]").forEach(function (todos) {

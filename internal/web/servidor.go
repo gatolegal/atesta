@@ -511,17 +511,24 @@ func (s *Servidor) verPedido(w http.ResponseWriter, r *http.Request, adv advogad
 	andando := p.EnviadoEm == nil && !aguarda
 	s.renderizar(w, r, http.StatusOK, "pedido", dados{
 		"Titulo": "Pedido", "Advogado": adv, "Pedido": p, "AguardaCaptcha": aguarda, "Expirado": s.Emissao.Expirado(p),
-		"Formularios": formularios, "Roteiros": roteiros, "NoPortal": noPortal, "Atualizar": andando && !noPortal, "AtualizarAndamento": andando && noPortal,
+		"Formularios": formularios, "Roteiros": roteiros, "NoPortal": noPortal, "CartaoUnico": len(formularios)+len(roteiros) == 1, "Atualizar": andando && !noPortal, "AtualizarAndamento": andando && noPortal,
 	})
 }
 
+// cartaoTela identifica o cartão de uma certidão que o advogado emite.
+type cartaoTela struct{ Codigo, Nome, Curto string }
+
+func novoCartao(c aplicacao.Conector) cartaoTela {
+	return cartaoTela{Codigo: c.Codigo(), Nome: c.Nome(), Curto: aplicacao.NomeCurto(c)}
+}
+
 type formularioTela struct {
-	Nome string
+	cartaoTela
 	aplicacao.FormularioPortal
 }
 
 type roteiroTela struct {
-	Nome string
+	cartaoTela
 	aplicacao.RoteiroPortal
 }
 
@@ -534,9 +541,9 @@ func (s *Servidor) emissoesNoPortal(p *pedido.Pedido) (formularios []formularioT
 		c, _ := s.Catalogo.Buscar(e.Conector)
 		switch portal := c.(type) {
 		case aplicacao.ConectorNoPortal:
-			formularios = append(formularios, formularioTela{Nome: portal.Nome(), FormularioPortal: portal.Formulario(p.Consultado)})
+			formularios = append(formularios, formularioTela{cartaoTela: novoCartao(portal), FormularioPortal: portal.Formulario(p.Consultado)})
 		case aplicacao.ConectorPorLink:
-			roteiros = append(roteiros, roteiroTela{Nome: portal.Nome(), RoteiroPortal: portal.Roteiro(p.Consultado)})
+			roteiros = append(roteiros, roteiroTela{cartaoTela: novoCartao(portal), RoteiroPortal: portal.Roteiro(p.Consultado)})
 		}
 	}
 	return formularios, roteiros

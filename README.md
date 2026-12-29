@@ -52,6 +52,9 @@ aba do navegador, e o PDF baixa no aparelho do advogado.
 O site da Caixa barra programas e também não recebe dados pelo link: a tela do pedido copia o CNPJ ou CPF, abre o
 site e mostra os passos. O certificado não tem download; o advogado o salva como PDF pela janela de impressão.
 
+Na tela do pedido, cada certidão emitida pelo advogado ocupa uma linha com a situação: a emitir, site aberto ou
+emitida. O Atesta não vê o site do órgão, então é o advogado quem marca "Já emiti". Isso fica só naquele navegador.
+
 ### Receita/PGFN: caminho pago
 
 Para a fase de comercialização, a API oficial [Consulta CND](https://loja.serpro.gov.br/product/consultacnd), do
