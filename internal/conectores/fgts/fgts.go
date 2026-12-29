@@ -23,8 +23,8 @@
 // frequentes: validade de 30 dias, renovação a partir do 26º, e um certificado
 // para cada estabelecimento.
 //
-// A emissão real funcionou no site (12/2026). Não testado: CPF, CNPJ de
-// filial, CNPJ com letras e empregador irregular.
+// A emissão real com CNPJ de matriz funcionou em produção (12/2026). Não
+// testado: CPF, CNPJ de filial, CNPJ com letras e empregador irregular.
 package fgts
 
 import (
