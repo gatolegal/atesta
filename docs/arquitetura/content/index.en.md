@@ -3,13 +3,14 @@
 Atesta is a web service for lawyers. The lawyer enters the CPF or CNPJ (Brazilian individual or company
 tax ID) of the person or company to check, and Atesta issues the certificates on the courts' and public
 agencies' portals (the *connectors*) and delivers all of them in a single email, with the PDFs attached.
-There are six connectors today: the labor-debt clearance certificate (CNDT) from the Superior Labor Court
-(TST), the labor-lawsuit certificates from the 2nd Region Labor Court (TRT2), for electronic and for paper
-cases, the 3rd Region Federal Justice certificate, from the Federal Justice Council (CJF), the federal tax
-clearance certificate, from the Federal Revenue and PGFN (the federal attorney for tax debts), and the FGTS
-(severance fund) compliance certificate, from Caixa, a federal bank. The last four
-are the exception: the lawyer issues them on the agency's site, with help from Atesta, and the PDF is not in
-the Atesta email. Sign-up is closed: the operator creates the accounts.
+There are thirteen connectors today. Atesta issues two: the labor-debt clearance certificate (CNDT) from the
+Superior Labor Court (TST) and the labor-lawsuit certificate for electronic cases from the 2nd Region Labor
+Court (TRT2). The lawyer issues the other eleven on the agency's site, with help from Atesta, and the PDF is not
+in the Atesta email: TRT2 paper cases; 3rd Region Federal Justice (CJF); federal taxes, from the Federal Revenue
+and PGFN (the federal attorney for tax debts); FGTS (severance fund) compliance, from Caixa, a federal bank;
+São Paulo City Hall business taxes; civil, criminal and eproc 1st-instance certificates from the São Paulo State
+Court (TJSP); São Paulo State debts, from Sefaz and PGE; and two searches paid by the lawyer, for property (RI
+Digital) and for deeds and powers of attorney (Busca CEP). Sign-up is closed: the operator creates the accounts.
 
 ## At a glance
 

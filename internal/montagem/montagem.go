@@ -22,6 +22,7 @@ import (
 	"github.com/gatolegal/atesta/internal/aplicacao/emissao"
 	"github.com/gatolegal/atesta/internal/aplicacao/extracao"
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
+	"github.com/gatolegal/atesta/internal/conectores/buscacep"
 	"github.com/gatolegal/atesta/internal/conectores/cjf"
 	"github.com/gatolegal/atesta/internal/conectores/fgts"
 	"github.com/gatolegal/atesta/internal/conectores/onr"
@@ -86,6 +87,7 @@ func Catalogo(cfg configuracao.Config) *aplicacao.Catalogo {
 		tjsp.NovoEproc(cfg.TJSPEprocURL),
 		sideb.Novo(cfg.SIDEBURL),
 		onr.Novo(cfg.ONRURL),
+		buscacep.Novo(cfg.BuscaCEPURL),
 	)
 }
 

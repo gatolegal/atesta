@@ -37,6 +37,7 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 | TJSP (eproc) | Civil and criminal, 1st instance; required complement to the SAJ ones | 🧪 in testing | Sign in with gov.br, silver or gold level |
 | Sefaz/PGE-SP | São Paulo State single debt clearance certificate | 🧪 in testing | Sign in with gov.br, silver or gold level; paste the CPF or the CNPJ root |
 | RI Digital (ONR) | National property search; not a certificate | 🧪 in testing | Account on the site; **paid** by the lawyer, per state |
+| CNB (Busca CEP) | Deeds and powers of attorney since 2006; not a certificate | 🧪 in testing | Digital certificate; **paid** by the lawyer, per search |
 | CNIB | Asset freezes | ❌ not feasible | The site only shows the holder's own CPF or CNPJ |
 
 The TRT2 portal returns the certificate as a web page: Atesta checks the searched document and generates a
@@ -59,6 +60,11 @@ The date stays only in the browser tab, and the PDF downloads to the lawyer's de
 The Caixa site blocks programs and takes no data from the link either: the request page copies the CNPJ or CPF,
 opens the site and shows the steps. There is no download; the lawyer saves the certificate as a PDF from the print
 dialog.
+
+The other portals use the same copy-and-paste card. São Paulo City Hall blocks programs and has a captcha. TJSP
+uses reCAPTCHA, but its link accepts the certificate type and the kind of person, which come already selected.
+eproc and Sefaz require the lawyer's own gov.br login; RI Digital and Busca CEP require an account or digital
+certificate and are paid directly by the lawyer. No password or payment goes through Atesta.
 
 On the request page, each certificate the lawyer issues takes one line with its status: to issue, site opened or
 issued. Atesta cannot see the official site, so the lawyer marks "Já emiti" (already issued). This stays only in that browser.

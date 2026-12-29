@@ -35,6 +35,7 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 | TJSP (eproc) | Cível e criminal de 1º grau, complemento obrigatório das do SAJ | 🧪 em teste | Entrar com gov.br prata ou ouro |
 | Sefaz/PGE-SP | Certidão Única de Débitos do Estado de São Paulo | 🧪 em teste | Entrar com gov.br prata ou ouro; colar o CPF ou a raiz do CNPJ |
 | RI Digital (ONR) | Pesquisa Nacional de Bens (imóveis); não vale como certidão | 🧪 em teste | Conta no site; **pago** pelo advogado, por estado |
+| CNB (Busca CEP) | Escrituras e procurações desde 2006; não vale como certidão | 🧪 em teste | Certificado digital; **pago** pelo advogado, por consulta |
 | CNIB | Indisponibilidade de bens | ❌ inviável | O site só mostra o CPF ou CNPJ do próprio titular |
 
 A certidão do TRT2 vem do portal como página: o Atesta confere o documento pesquisado e gera o PDF com o
@@ -55,6 +56,11 @@ aba do navegador, e o PDF baixa no aparelho do advogado.
 
 O site da Caixa barra programas e também não recebe dados pelo link: a tela do pedido copia o CNPJ ou CPF, abre o
 site e mostra os passos. O certificado não tem download; o advogado o salva como PDF pela janela de impressão.
+
+Os demais portais seguem o mesmo cartão de copiar e colar. A Prefeitura de SP barra programas e tem captcha. O
+TJSP usa reCAPTCHA, mas aceita pelo link o modelo da certidão e o tipo de pessoa, que já vêm escolhidos. O eproc
+e a Sefaz exigem o gov.br do advogado; o RI Digital e a Busca CEP exigem conta ou certificado e são pagos
+diretamente por ele. Nenhuma senha nem pagamento passa pelo Atesta.
 
 Na tela do pedido, cada certidão emitida pelo advogado ocupa uma linha com a situação: a emitir, site aberto ou
 emitida. O Atesta não vê o site do órgão, então é o advogado quem marca "Já emiti". Isso fica só naquele navegador.
@@ -136,6 +142,7 @@ internal/conectores/prefeiturasp  tributos mobiliários, emitidos pelo advogado 
 internal/conectores/tjsp     cível, criminal e eproc de 1º grau, pedidos pelo advogado nos sites do TJSP
 internal/conectores/sideb    débitos estaduais, emitidos pelo advogado no site da Sefaz-SP
 internal/conectores/onr      pesquisa de imóveis, paga pelo advogado no RI Digital
+internal/conectores/buscacep escrituras e procurações, pagas pelo advogado na Busca CEP
 internal/conectores/pdf      PDF de texto, para portais que devolvem a certidão como página
 internal/infra               AWS, IA (Cloudflare), memória, e-mail MIME, adaptador Lambda
 internal/web                 páginas, CSS e JS sem framework
@@ -184,6 +191,7 @@ make verificar          # tudo que roda antes de cada push
 | `ATESTA_TJSP_EPROC_URL` | portal oficial | Base do site de certidões do eproc, do TJSP |
 | `ATESTA_SIDEB_URL` | portal oficial | Base do SIDEB, da Sefaz-SP |
 | `ATESTA_ONR_URL` | portal oficial | Base do RI Digital, do ONR |
+| `ATESTA_BUSCA_CEP_URL` | portal oficial | Base da Busca CEP, do Colégio Notarial |
 | `ATESTA_IA_CONTA`, `ATESTA_IA_TOKEN` | — | Conta e token da Cloudflare; sem eles, a leitura de documento fica desligada |
 | `ATESTA_IA_TOKEN_VENCE` | — | Validade do token (AAAA-MM-DD); gravada pelo `make trocar-token-ia` |
 | `ATESTA_IA_MODELO` | `@cf/google/gemma-4-26b-a4b-it` | Modelo com visão |
