@@ -30,6 +30,7 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 | TRT 2nd Region | Labor lawsuits, paper cases | ✅ available | Type the full name and issue on the court's site, with the CPF/CNPJ already filled in |
 | CJF | Federal Justice, 3rd Region (TRF3, SP and MS), civil and criminal | ✅ available | Paste the CPF/CNPJ and request it on the CJF site, one type at a time |
 | Federal Revenue/PGFN | Federal tax and federal active debt clearance | ✅ available | Paste the CPF and date of birth, or the CNPJ, and issue on the Federal Revenue site |
+| Caixa | FGTS (severance fund) compliance certificate, employers only | ✅ available | Paste the CNPJ or CPF, issue on the Caixa site and save the PDF |
 | TJSP (eSAJ) | State court, first instance | 🔜 | — |
 | São Paulo City Hall | Municipal tax clearance | 🔜 | — |
 | CNIB, ONR, CNB | Asset freezes, property and notary records | 🔜 | likely lawyer login |
@@ -50,6 +51,10 @@ download and by e-mail (within 6 hours), outside the Atesta e-mail.
 The Federal Revenue site requires its own captcha and takes no data from the link either. The request page copies
 the CPF or CNPJ and opens the site; if the AI read the date of birth on the document, there is a button to copy it.
 The date stays only in the browser tab, and the PDF downloads to the lawyer's device.
+
+The Caixa site blocks programs and takes no data from the link either: the request page copies the CNPJ or CPF,
+opens the site and shows the steps. There is no download; the lawyer saves the certificate as a PDF from the print
+dialog.
 
 ### Federal Revenue/PGFN: paid path
 

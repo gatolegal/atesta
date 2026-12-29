@@ -28,6 +28,7 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 | TRT 2ª Região | Ações trabalhistas, processos físicos | ✅ disponível | Digitar o nome completo e emitir no site do tribunal, com o CPF/CNPJ já preenchido |
 | CJF | Justiça Federal da 3ª Região (TRF3, SP e MS), cível e criminal | ✅ disponível | Colar o CPF/CNPJ e pedir no site do CJF, um tipo por vez |
 | Receita/PGFN | Débitos federais e Dívida Ativa da União | ✅ disponível | Colar o CPF e a data de nascimento, ou o CNPJ, e emitir no site da Receita |
+| Caixa | Regularidade do FGTS (CRF), só para empregador | ✅ disponível | Colar o CNPJ ou CPF, emitir no site da Caixa e salvar o PDF |
 | TJSP (eSAJ) | Certidões de 1ª instância | 🔜 | — |
 | Prefeitura de SP | Tributos mobiliários/imobiliários | 🔜 | — |
 | CNIB, ONR, CNB | Indisponibilidade, registro de imóveis, notas | 🔜 | provavelmente login do advogado |
@@ -47,6 +48,9 @@ e MS). O CJF entrega a certidão ao advogado, por download e por e-mail (em até
 O site da Receita exige um captcha próprio e também não recebe dados pelo link. A tela do pedido copia o CPF ou
 CNPJ e abre o site; se a IA leu a data de nascimento no documento, há um botão para copiá-la. A data fica só na
 aba do navegador, e o PDF baixa no aparelho do advogado.
+
+O site da Caixa barra programas e também não recebe dados pelo link: a tela do pedido copia o CNPJ ou CPF, abre o
+site e mostra os passos. O certificado não tem download; o advogado o salva como PDF pela janela de impressão.
 
 ### Receita/PGFN: caminho pago
 
@@ -120,6 +124,7 @@ internal/conectores/trt2     conector das ações trabalhistas do TRT2 (PJe)
 internal/conectores/trt2fisico  processos físicos do TRT2, emitidos pelo advogado no site do tribunal
 internal/conectores/cjf      Justiça Federal da 3ª Região, pedida pelo advogado no site do CJF
 internal/conectores/receita  débitos federais, emitidos pelo advogado no site da Receita
+internal/conectores/fgts     regularidade do FGTS, emitida pelo advogado no site da Caixa
 internal/conectores/pdf      PDF de texto, para portais que devolvem a certidão como página
 internal/infra               AWS, IA (Cloudflare), memória, e-mail MIME, adaptador Lambda
 internal/web                 páginas, CSS e JS sem framework
@@ -162,6 +167,7 @@ make verificar          # tudo que roda antes de cada push
 | `ATESTA_TRT2_FISICO_URL` | portal oficial | Base do site de processos físicos do TRT2 |
 | `ATESTA_CJF_URL` | portal oficial | Base do site da certidão unificada do CJF |
 | `ATESTA_RECEITA_URL` | portal oficial | Base do site de serviços da Receita Federal |
+| `ATESTA_FGTS_URL` | portal oficial | Base do site de consulta do CRF, da Caixa |
 | `ATESTA_IA_CONTA`, `ATESTA_IA_TOKEN` | — | Conta e token da Cloudflare; sem eles, a leitura de documento fica desligada |
 | `ATESTA_IA_TOKEN_VENCE` | — | Validade do token (AAAA-MM-DD); gravada pelo `make trocar-token-ia` |
 | `ATESTA_IA_MODELO` | `@cf/google/gemma-4-26b-a4b-it` | Modelo com visão |
