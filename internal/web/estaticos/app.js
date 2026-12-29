@@ -215,6 +215,24 @@
     });
   });
 
+  // Caixa "todos": acompanha as outras (traço = só algumas marcadas). Não tem
+  // name: não vai no envio, e nada muda até a pessoa salvar.
+  document.querySelectorAll("[data-marcar-todos]").forEach(function (todos) {
+    var form = todos.form, caixas = Array.from(form.querySelectorAll("input[name=conector]"));
+    function acompanhar() {
+      var marcadas = caixas.filter(function (c) { return c.checked; }).length;
+      todos.checked = marcadas > 0 && marcadas === caixas.length;
+      todos.indeterminate = marcadas > 0 && marcadas < caixas.length;
+    }
+    todos.addEventListener("change", function () {
+      caixas.forEach(function (c) { c.checked = todos.checked; });
+      acompanhar();
+    });
+    form.addEventListener("change", acompanhar);
+    window.addEventListener("pageshow", acompanhar); // "Voltar" restaura as caixas
+    acompanhar();
+  });
+
   // Pedido em andamento com um formulário na tela: troca só o andamento, para
   // não apagar o nome que o advogado está digitando.
   function atualizarAndamento() {

@@ -462,6 +462,20 @@ func TestObservacaoDoConector_VisivelNoGuiaENosConectores(t *testing.T) {
 	}
 }
 
+// Risco: a caixa "todos" ir no envio como se fosse um portal, ou aparecer sem
+// JavaScript, quando não faz nada.
+func TestMarcarTodos_NaoVaiNoEnvio(t *testing.T) {
+	a := novoAmbiente(t, "")
+	c := a.cliente(t)
+	a.entrar(t, c)
+	for _, caminho := range []string{"/guia", "/conectores"} {
+		_, corpo := c.get(t, caminho)
+		if !strings.Contains(corpo, `<input type="checkbox" data-marcar-todos>`) || !strings.Contains(corpo, `class="opcao todos" data-com-js hidden>`) {
+			t.Errorf("%s: a caixa deve existir, sem name e escondida até o JavaScript rodar", caminho)
+		}
+	}
+}
+
 // Risco: o aviso de conector novo não aparecer, ou insistir depois da escolha.
 func TestConectorNovo_AvisaAteOAdvogadoEscolher(t *testing.T) {
 	for acao, destino := range map[string]string{"ver": "/conectores#conector-novo", "seguir": "/emitir"} {

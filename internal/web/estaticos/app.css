@@ -108,7 +108,9 @@ button, .botao { font: inherit; cursor: pointer; border-radius: 10px; text-align
 .situacao-pendente strong { color: var(--apoio); }
 
 .opcao { display: flex; gap: .75rem; align-items: flex-start; font-weight: 400; padding: .6rem 0; border-bottom: 1px solid var(--borda); }
-.opcao input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; }
+.opcao[hidden] { display: none; }
+.todos { font-weight: 600; }
+.opcao input { flex: none; width: 1.3rem; height: 1.3rem; margin-top: .15rem; }
 .observacao { display: block; color: var(--apoio); }
 .observacao::first-letter { text-transform: uppercase; }
 .opcao:target { background: var(--verde-fundo); box-shadow: 0 0 0 .5rem var(--verde-fundo); border-radius: 2px; }

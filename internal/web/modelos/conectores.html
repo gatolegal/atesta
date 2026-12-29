@@ -3,6 +3,10 @@
 <p class="apoio">Escolha em quais portais emitir. Novos portais aparecem aqui conforme forem liberados.</p>
 {{if .Salvo}}<p class="sucesso" role="status">Preferências salvas.</p>{{end}}
 <form method="post" action="/conectores" class="formulario">
+  <label class="opcao todos" data-com-js hidden>
+    <input type="checkbox" data-marcar-todos>
+    <span>Marcar ou desmarcar todos</span>
+  </label>
   {{range .Conectores}}
   <label class="opcao" id="conector-{{.Codigo}}">
     <input type="checkbox" name="conector" value="{{.Codigo}}" {{if .Ativo}}checked{{end}}>

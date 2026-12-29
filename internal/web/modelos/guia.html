@@ -30,6 +30,10 @@ Cada portal é um <strong>conector</strong>. Comece pelo primeiro em cinco passo
   <input type="hidden" name="origem" value="guia">
   <p><strong>Passo 1: escolha os portais</strong></p>
   {{if .Erro}}<p class="alerta" role="alert">{{.Erro}}</p>{{end}}
+  <label class="opcao todos" data-com-js hidden>
+    <input type="checkbox" data-marcar-todos>
+    <span>Marcar ou desmarcar todos</span>
+  </label>
   {{range .Conectores}}
   <label class="opcao">
     <input type="checkbox" name="conector" value="{{.Codigo}}" {{if .Ativo}}checked{{end}}>
