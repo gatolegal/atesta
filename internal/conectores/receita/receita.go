@@ -17,8 +17,8 @@
 // do site: o PDF baixa sozinho e, se já houver certidão válida, uma janela
 // oferece "Consultar Certidão" ou "Emitir Nova Certidão".
 //
-// Não testado: a emissão real, CNPJ de filial, CNPJ com letras e contribuinte
-// com pendência.
+// A emissão real funcionou em produção (12/2026). Não testado: CNPJ de filial,
+// CNPJ com letras e contribuinte com pendência.
 //
 // Fase de comercialização: a API oficial Consulta CND, do SERPRO, emite sem
 // captcha nem advogado e devolve o PDF, que iria no e-mail do Atesta. Custa
