@@ -31,8 +31,8 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 | CJF | Federal Justice, 3rd Region (TRF3, SP and MS), civil and criminal | ✅ available | Paste the CPF/CNPJ and request it on the CJF site, one type at a time |
 | Federal Revenue/PGFN | Federal tax and federal active debt clearance | ✅ available | Paste the CPF and date of birth, or the CNPJ, and issue on the Federal Revenue site |
 | Caixa | FGTS (severance fund) compliance certificate, employers only | ✅ available | Paste the CNPJ or CPF, issue on the Caixa site and save the PDF |
+| São Paulo City Hall | Municipal business taxes (ISS, fees and ITBI); not IPTU, which is per property | 🧪 in testing | Paste the CPF/CNPJ and type the captcha on the City Hall site |
 | TJSP (eSAJ) | State court, first instance | 🔜 | — |
-| São Paulo City Hall | Municipal tax clearance | 🔜 | — |
 | CNIB, ONR, CNB | Asset freezes, property and notary records | 🔜 | likely lawyer login |
 
 The TRT2 portal returns the certificate as a web page: Atesta checks the searched document and generates a

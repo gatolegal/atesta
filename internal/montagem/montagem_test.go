@@ -15,7 +15,9 @@ func TestCatalogo_TemTodosOsPortais(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	quer := []string{"cjf-trf3", "fgts-crf", "receita-pgfn", "trt2-fisico", "trt2-pje", "tst-cndt"}
+	quer := []string{
+		"cjf-trf3", "fgts-crf", "pmsp-mobiliaria", "receita-pgfn", "trt2-fisico", "trt2-pje", "tst-cndt",
+	}
 	if got := montagem.Catalogo(cfg).Codigos(); !slices.Equal(got, quer) {
 		t.Errorf("conectores = %v; esperado %v", got, quer)
 	}

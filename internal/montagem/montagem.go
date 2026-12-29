@@ -24,6 +24,7 @@ import (
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
 	"github.com/gatolegal/atesta/internal/conectores/cjf"
 	"github.com/gatolegal/atesta/internal/conectores/fgts"
+	"github.com/gatolegal/atesta/internal/conectores/prefeiturasp"
 	"github.com/gatolegal/atesta/internal/conectores/receita"
 	"github.com/gatolegal/atesta/internal/conectores/trt2"
 	"github.com/gatolegal/atesta/internal/conectores/trt2fisico"
@@ -76,6 +77,7 @@ func Catalogo(cfg configuracao.Config) *aplicacao.Catalogo {
 		cjf.Novo(cfg.CJFURL),
 		receita.Novo(cfg.ReceitaURL),
 		fgts.Novo(cfg.FGTSURL),
+		prefeiturasp.Novo(cfg.PrefeituraSPURL),
 	)
 }
 

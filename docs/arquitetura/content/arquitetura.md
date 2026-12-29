@@ -136,6 +136,7 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 | Site do CJF (Justiça Federal da 3ª Região) | Navegador do advogado | Só aceita pedidos feitos no próprio site: o Atesta copia o documento, abre o link (sem dados) e mostra o passo a passo. O CJF entrega a certidão direto ao advogado |
 | Site da Receita Federal (débitos federais, com a PGFN) | Navegador do advogado | Exige captcha próprio: o Atesta copia o documento, abre o link (sem dados) e mostra o passo a passo. O PDF baixa no aparelho do advogado |
 | Site da Caixa (regularidade do FGTS) | Navegador do advogado | Barra programas: o Atesta copia o documento, abre o link (sem dados) e mostra o passo a passo. O advogado salva o certificado como PDF |
+| Site da Prefeitura de SP (tributos mobiliários) | Navegador do advogado | Barra programas e tem captcha: copiar e colar, com o passo a passo |
 | IA de leitura de documentos (Cloudflare Workers AI) | Lambda web | Opcional. Recebe o arquivo enviado pelo advogado e devolve CPF/CNPJ, nome e data de nascimento para ele conferir. Plano gratuito, que recusa ao acabar a cota. Pode processar fora do Brasil |
 | Caixa de e-mail do advogado | SES | Entrega do link de acesso e das certidões |
 | Provedor de DNS do domínio | Operador (à mão) | Registros do domínio, do certificado e do e-mail |
