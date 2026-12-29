@@ -34,7 +34,8 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 | TJSP (SAJ) | Ações e execuções criminais de 1º grau | 🧪 em teste | Igual à cível, mais nome da mãe e nascimento (pessoa física) |
 | TJSP (eproc) | Cível e criminal de 1º grau, complemento obrigatório das do SAJ | 🧪 em teste | Entrar com gov.br prata ou ouro |
 | Sefaz/PGE-SP | Certidão Única de Débitos do Estado de São Paulo | 🧪 em teste | Entrar com gov.br prata ou ouro; colar o CPF ou a raiz do CNPJ |
-| CNIB, ONR, CNB | Indisponibilidade, registro de imóveis, notas | 🔜 | provavelmente login do advogado |
+| RI Digital (ONR) | Pesquisa Nacional de Bens (imóveis); não vale como certidão | 🧪 em teste | Conta no site; **pago** pelo advogado, por estado |
+| CNIB | Indisponibilidade de bens | ❌ inviável | O site só mostra o CPF ou CNPJ do próprio titular |
 
 A certidão do TRT2 vem do portal como página: o Atesta confere o documento pesquisado e gera o PDF com o
 texto integral e o código de verificação. Ela não inclui processos físicos nem arquivados definitivamente.
@@ -134,6 +135,7 @@ internal/conectores/fgts     regularidade do FGTS, emitida pelo advogado no site
 internal/conectores/prefeiturasp  tributos mobiliários, emitidos pelo advogado no site da Prefeitura de SP
 internal/conectores/tjsp     cível, criminal e eproc de 1º grau, pedidos pelo advogado nos sites do TJSP
 internal/conectores/sideb    débitos estaduais, emitidos pelo advogado no site da Sefaz-SP
+internal/conectores/onr      pesquisa de imóveis, paga pelo advogado no RI Digital
 internal/conectores/pdf      PDF de texto, para portais que devolvem a certidão como página
 internal/infra               AWS, IA (Cloudflare), memória, e-mail MIME, adaptador Lambda
 internal/web                 páginas, CSS e JS sem framework
@@ -181,6 +183,7 @@ make verificar          # tudo que roda antes de cada push
 | `ATESTA_TJSP_SAJ_URL` | portal oficial | Base do e-SAJ, do TJSP |
 | `ATESTA_TJSP_EPROC_URL` | portal oficial | Base do site de certidões do eproc, do TJSP |
 | `ATESTA_SIDEB_URL` | portal oficial | Base do SIDEB, da Sefaz-SP |
+| `ATESTA_ONR_URL` | portal oficial | Base do RI Digital, do ONR |
 | `ATESTA_IA_CONTA`, `ATESTA_IA_TOKEN` | — | Conta e token da Cloudflare; sem eles, a leitura de documento fica desligada |
 | `ATESTA_IA_TOKEN_VENCE` | — | Validade do token (AAAA-MM-DD); gravada pelo `make trocar-token-ia` |
 | `ATESTA_IA_MODELO` | `@cf/google/gemma-4-26b-a4b-it` | Modelo com visão |
