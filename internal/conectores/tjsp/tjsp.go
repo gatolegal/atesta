@@ -25,8 +25,12 @@
 // Conferido no portal, pelo navegador: modelo e tipo de pessoa pelo link, campos
 // de cada modelo e colagem (simulada) de nome, CPF, CNPJ, nascimento e e-mail.
 //
-// Não testado: o envio do pedido, o e-mail do tribunal, as telas do eproc depois
-// do login e CNPJ com letras.
+// Pedido cível real de pessoa física enviado em produção (12/2026): o e-mail traz
+// o número, um link para baixar e o prazo máximo de 5 dias, sem a certidão. Os
+// campos do criminal também foram conferidos.
+//
+// Não testado: a certidão pronta, empresa, as telas do eproc depois do login e
+// CNPJ com letras.
 package tjsp
 
 import (
@@ -94,7 +98,7 @@ func roteiroSAJ(urlBase, modelo string, criminal bool, cons consultado.Consultad
 			"O modelo da certidão e o tipo de pessoa já vêm escolhidos.",
 			preencher,
 			"Em E-Mail, cole o seu. Marque a confirmação e toque em Enviar.",
-			"O TJSP manda o número do pedido por e-mail, com o link para baixar a certidão.",
+			"O TJSP manda um e-mail com um link, sem anexo. A certidão fica pronta em até 5 dias: abra o link para baixar.",
 		},
 		Aviso:    "Sozinha, esta certidão é incompleta: o TJSP exige também a do eproc.",
 		PedeNome: true, PedeEmail: true, PedeNascimento: criminal && cons.Documento.EhPessoaFisica(),

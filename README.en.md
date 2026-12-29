@@ -31,9 +31,9 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 | CJF | Federal Justice, 3rd Region (TRF3, SP and MS), civil and criminal | ✅ available | Paste the CPF/CNPJ and request it on the CJF site, one type at a time |
 | Federal Revenue/PGFN | Federal tax and federal active debt clearance | ✅ available | Paste the CPF and date of birth, or the CNPJ, and issue on the Federal Revenue site |
 | Caixa | FGTS (severance fund) compliance certificate, employers only | ✅ available | Paste the CNPJ or CPF, issue on the Caixa site and save the PDF |
-| São Paulo City Hall | Municipal business taxes (ISS, fees and ITBI); not IPTU, which is per property | 🧪 in testing | Paste the CPF/CNPJ and type the captcha on the City Hall site |
-| TJSP (SAJ) | Civil lawsuits, 1st instance | 🧪 in testing | The site opens with the certificate type selected; paste name, CPF/CNPJ and email, and type the RG |
-| TJSP (SAJ) | Criminal lawsuits and sentences, 1st instance | 🧪 in testing | Same as civil, plus mother's name and date of birth (individuals) |
+| São Paulo City Hall | Municipal business taxes (ISS, fees and ITBI); not IPTU, which is per property | ✅ available | Paste the CPF/CNPJ and type the captcha on the City Hall site |
+| TJSP (SAJ) | Civil lawsuits, 1st instance | ✅ available | The site opens with the certificate type selected; paste name, CPF/CNPJ and email, and type the RG |
+| TJSP (SAJ) | Criminal lawsuits and sentences, 1st instance | ✅ available | Same as civil, plus mother's name and date of birth (individuals) |
 | TJSP (eproc) | Civil and criminal, 1st instance; required complement to the SAJ ones | 🧪 in testing | Sign in with gov.br, silver or gold level |
 | Sefaz/PGE-SP | São Paulo State single debt clearance certificate | 🧪 in testing | Sign in with gov.br, silver or gold level; paste the CPF or the CNPJ root |
 | RI Digital (ONR) | National property search; not a certificate | 🧪 in testing | Account on the site; **paid** by the lawyer, per state |

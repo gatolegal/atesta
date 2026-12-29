@@ -29,9 +29,9 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 | CJF | Justiça Federal da 3ª Região (TRF3, SP e MS), cível e criminal | ✅ disponível | Colar o CPF/CNPJ e pedir no site do CJF, um tipo por vez |
 | Receita/PGFN | Débitos federais e Dívida Ativa da União | ✅ disponível | Colar o CPF e a data de nascimento, ou o CNPJ, e emitir no site da Receita |
 | Caixa | Regularidade do FGTS (CRF), só para empregador | ✅ disponível | Colar o CNPJ ou CPF, emitir no site da Caixa e salvar o PDF |
-| Prefeitura de SP | Tributos mobiliários (ISS, taxas e ITBI); IPTU não, por ser por imóvel | 🧪 em teste | Colar o CPF/CNPJ e digitar o captcha no site da Prefeitura |
-| TJSP (SAJ) | Distribuição cível de 1º grau | 🧪 em teste | O site abre com o modelo escolhido; colar nome, CPF/CNPJ e e-mail, e digitar o RG |
-| TJSP (SAJ) | Ações e execuções criminais de 1º grau | 🧪 em teste | Igual à cível, mais nome da mãe e nascimento (pessoa física) |
+| Prefeitura de SP | Tributos mobiliários (ISS, taxas e ITBI); IPTU não, por ser por imóvel | ✅ disponível | Colar o CPF/CNPJ e digitar o captcha no site da Prefeitura |
+| TJSP (SAJ) | Distribuição cível de 1º grau | ✅ disponível | O site abre com o modelo escolhido; colar nome, CPF/CNPJ e e-mail, e digitar o RG |
+| TJSP (SAJ) | Ações e execuções criminais de 1º grau | ✅ disponível | Igual à cível, mais nome da mãe e nascimento (pessoa física) |
 | TJSP (eproc) | Cível e criminal de 1º grau, complemento obrigatório das do SAJ | 🧪 em teste | Entrar com gov.br prata ou ouro |
 | Sefaz/PGE-SP | Certidão Única de Débitos do Estado de São Paulo | 🧪 em teste | Entrar com gov.br prata ou ouro; colar o CPF ou a raiz do CNPJ |
 | RI Digital (ONR) | Pesquisa Nacional de Bens (imóveis); não vale como certidão | 🧪 em teste | Conta no site; **pago** pelo advogado, por estado |

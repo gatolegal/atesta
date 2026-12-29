@@ -53,12 +53,15 @@ func TestSAJ_LinkEscolheModeloEPessoaSemDados(t *testing.T) {
 }
 
 // Risco: o advogado entregar só a do SAJ, que o tribunal considera incompleta,
-// ou preencher o eproc com os próprios dados depois de entrar com gov.br.
+// esperar um anexo que não vem, ou preencher o eproc com os próprios dados depois
+// de entrar com gov.br.
 func TestRoteiros_AvisamDoComplementoEDeQuemSaoOsDados(t *testing.T) {
 	cons := consultar(t, "529.982.247-25")
 	for _, c := range []*tjsp.Conector{tjsp.NovoCivel("https://saj.exemplo"), tjsp.NovoCriminal("https://saj.exemplo")} {
 		if r := c.Roteiro(cons); !strings.Contains(r.Aviso, "eproc") {
 			t.Errorf("%s: aviso não fala do eproc: %q", c.Codigo(), r.Aviso)
+		} else if !strings.Contains(strings.Join(r.Passos, " "), "sem anexo. A certidão fica pronta em até 5 dias") {
+			t.Errorf("%s: passos não dizem como a certidão chega: %q", c.Codigo(), r.Passos)
 		}
 	}
 	if r := tjsp.NovoEproc("https://eproc.exemplo").Roteiro(cons); r.URL != "https://eproc.exemplo/" || !strings.Contains(strings.Join(r.Passos, " "), "não os seus") {

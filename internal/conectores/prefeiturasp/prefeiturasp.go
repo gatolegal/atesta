@@ -23,8 +23,8 @@
 //
 // Fora do escopo: a certidão de IPTU é por imóvel (número SQL), não por pessoa.
 //
-// Não testado: a emissão real, a entrega do PDF, quem não tem cadastro na
-// Prefeitura, contribuinte com pendência e CNPJ com letras.
+// A emissão real funcionou em produção, com o PDF baixado (12/2026). Não testado:
+// quem não tem cadastro na Prefeitura, contribuinte com pendência e CNPJ com letras.
 package prefeiturasp
 
 import (
@@ -70,7 +70,7 @@ func (c *Conector) Roteiro(cons consultado.Consultado) aplicacao.RoteiroPortal {
 			"Responda ao aviso de cookies, se aparecer.",
 			"Em Tipo de Certidão, escolha Certidão Tributária Mobiliária.",
 			colar,
-			"Digite o código da imagem, toque em Emitir e guarde a certidão.",
+			"Digite o código da imagem e toque em Emitir. O PDF baixa sozinho.",
 		},
 		Aviso: aviso + " Se houver pendência, o site não emite na hora: o pedido segue pelo DUC, com a Senha Web do contribuinte.",
 	}
