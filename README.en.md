@@ -32,7 +32,7 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 | Federal Revenue/PGFN | Federal tax and federal active debt clearance | ✅ available | Paste the CPF and date of birth, or the CNPJ, and issue on the Federal Revenue site |
 | Caixa | FGTS (severance fund) compliance certificate, employers only | ✅ available | Paste the CNPJ or CPF, issue on the Caixa site and save the PDF |
 | São Paulo City Hall | Municipal business taxes (ISS, fees and ITBI); not IPTU, which is per property | ✅ available | Paste the CPF/CNPJ and type the captcha on the City Hall site |
-| TJSP (SAJ) | Civil lawsuits, 1st instance | ✅ available | The site opens with the certificate type selected; paste name, CPF/CNPJ and email, and type the RG |
+| TJSP (SAJ) | Civil lawsuits, 1st instance | ✅ available | The site opens with the certificate type selected; paste name, RG (ID number), CPF/CNPJ and email |
 | TJSP (SAJ) | Criminal lawsuits and sentences, 1st instance | ✅ available | Same as civil, plus mother's name and date of birth (individuals) |
 | TJSP (eproc) | Civil and criminal, 1st instance; required complement to the SAJ ones | 🧪 in testing | Sign in with gov.br, silver or gold level |
 | Sefaz/PGE-SP | São Paulo State single debt clearance certificate | 🧪 in testing | Sign in with gov.br, silver or gold level; paste the CPF or the CNPJ root |
@@ -82,14 +82,14 @@ It is not in use.
 
 ## Reading documents with AI
 
-Optional: fills in the CPF/CNPJ, the name and the date of birth from an ID card, driver's licence, CNPJ card or articles of
-association. Typing is always available, and the screen does not offer the upload when the AI is not configured.
+Optional: reads the CPF/CNPJ, name, RG (ID number), mother's name and date of birth from an ID card, driver's licence,
+CNPJ card or articles of association. The number fills in the screen; the rest becomes copy buttons on the portals that ask for it. Typing is always available, and the screen does not offer the upload when the AI is not configured.
 
 - **Zero cost:** Cloudflare Workers AI on the free plan (10,000 neurons a day). Once used up, the API refuses
   instead of charging, and the lawyer types.
 - **Privacy:** the file only goes through memory. Cloudflare states it neither keeps nor trains on the content,
   but may process it outside Brazil; the screen says so before the upload.
-- **The AI only suggests:** the number must have valid check digits, and the lawyer confirms it.
+- **The AI only suggests:** the CPF/CNPJ must have valid check digits, and the lawyer confirms it. The RG cannot be validated: check it.
 - **Limits:** a PDF must hold the data as text or as JPEG images, like the digital driver's licence (otherwise, send a photo); 4 MB per file; 20 readings per hour and 50 per day per account.
 
 Connectors are built **one at a time**, always choosing the path with the least user interaction.

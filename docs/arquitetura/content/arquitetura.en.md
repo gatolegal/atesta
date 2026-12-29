@@ -139,7 +139,7 @@ reachable from the internet at all (*network*), or reachable only with credentia
 | TJSP sites (SAJ and eproc) | The lawyer's browser | SAJ requires reCAPTCHA; the link carries only the certificate type and the kind of person. eproc requires the lawyer's gov.br login |
 | Sefaz-SP site (state debts, with PGE) | The lawyer's browser | Requires the lawyer's gov.br login: Atesta copies the CPF or the CNPJ root and opens the link (no data in it) |
 | RI Digital and Busca CEP (property; deeds and powers of attorney) | The lawyer's browser | Login and payment are the lawyer's own, on the site; none of it goes through Atesta |
-| Document-reading AI (Cloudflare Workers AI) | Web Lambda | Optional. Receives the file sent by the lawyer and returns the CPF/CNPJ, name and date of birth for them to check. Free plan, which refuses once the quota is used up. May process outside Brazil |
+| Document-reading AI (Cloudflare Workers AI) | Web Lambda | Optional. Receives the file sent by the lawyer and returns the CPF/CNPJ, name, RG (ID number), mother's name and date of birth for them to check. Free plan, which refuses once the quota is used up. May process outside Brazil |
 | Lawyer's mailbox | SES | Delivers the sign-in link and the certificates |
 | Domain DNS provider | Operator (by hand) | Records for the domain, the certificate and email |
 | GitHub Actions | Operator | CI, deploy with approval and publishing this site |

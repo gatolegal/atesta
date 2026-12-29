@@ -140,7 +140,7 @@ internet (*rede*) ou que tem, mas só aceita quem tem credencial (*só com crede
 | Sites do TJSP (SAJ e eproc) | Navegador do advogado | O SAJ exige reCAPTCHA; o link leva só o modelo da certidão e o tipo de pessoa. O eproc exige o gov.br do advogado |
 | Site da Sefaz-SP (débitos estaduais, com a PGE) | Navegador do advogado | Exige o gov.br do advogado: o Atesta copia o CPF ou a raiz do CNPJ e abre o link (sem dados) |
 | RI Digital e Busca CEP (imóveis; escrituras e procurações) | Navegador do advogado | Login e pagamento do próprio advogado, no site; nada disso passa pelo Atesta |
-| IA de leitura de documentos (Cloudflare Workers AI) | Lambda web | Opcional. Recebe o arquivo enviado pelo advogado e devolve CPF/CNPJ, nome e data de nascimento para ele conferir. Plano gratuito, que recusa ao acabar a cota. Pode processar fora do Brasil |
+| IA de leitura de documentos (Cloudflare Workers AI) | Lambda web | Opcional. Recebe o arquivo enviado pelo advogado e devolve CPF/CNPJ, nome, RG, nome da mãe e data de nascimento para ele conferir. Plano gratuito, que recusa ao acabar a cota. Pode processar fora do Brasil |
 | Caixa de e-mail do advogado | SES | Entrega do link de acesso e das certidões |
 | Provedor de DNS do domínio | Operador (à mão) | Registros do domínio, do certificado e do e-mail |
 | GitHub Actions | Operador | CI, deploy com aprovação e publicação deste site |

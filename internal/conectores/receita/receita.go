@@ -60,7 +60,9 @@ func (c *Conector) Observacao() string {
 func (c *Conector) Roteiro(cons consultado.Consultado) aplicacao.RoteiroPortal {
 	pessoaFisica := cons.Documento.EhPessoaFisica()
 	passos := []string{"Toque em Pessoa Jurídica.", "Cole o CNPJ."}
+	var lidos []aplicacao.DadoLido
 	if pessoaFisica {
+		lidos = []aplicacao.DadoLido{aplicacao.LidoNascimento}
 		passos = []string{"Toque em Pessoa Física.", "Cole o CPF e informe a data de nascimento."}
 	}
 	return aplicacao.RoteiroPortal{
@@ -69,8 +71,8 @@ func (c *Conector) Roteiro(cons consultado.Consultado) aplicacao.RoteiroPortal {
 			"Toque em Emitir Certidão e, se aparecer uma verificação, responda. O PDF baixa sozinho.",
 			"Se o site avisar que já existe uma certidão válida, escolha Consultar Certidão para baixar a atual ou Emitir Nova Certidão.",
 		),
-		Aviso:          "No Mac, o site não aceita Cmd+V: cole pelo menu Editar > Colar ou com o botão direito do mouse.",
-		PedeNascimento: pessoaFisica,
+		Aviso: "No Mac, o site não aceita Cmd+V: cole pelo menu Editar > Colar ou com o botão direito do mouse.",
+		Lidos: lidos,
 	}
 }
 

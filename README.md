@@ -30,7 +30,7 @@ avisa até o advogado escolher entre configurá-lo e seguir sem ele.
 | Receita/PGFN | Débitos federais e Dívida Ativa da União | ✅ disponível | Colar o CPF e a data de nascimento, ou o CNPJ, e emitir no site da Receita |
 | Caixa | Regularidade do FGTS (CRF), só para empregador | ✅ disponível | Colar o CNPJ ou CPF, emitir no site da Caixa e salvar o PDF |
 | Prefeitura de SP | Tributos mobiliários (ISS, taxas e ITBI); IPTU não, por ser por imóvel | ✅ disponível | Colar o CPF/CNPJ e digitar o captcha no site da Prefeitura |
-| TJSP (SAJ) | Distribuição cível de 1º grau | ✅ disponível | O site abre com o modelo escolhido; colar nome, CPF/CNPJ e e-mail, e digitar o RG |
+| TJSP (SAJ) | Distribuição cível de 1º grau | ✅ disponível | O site abre com o modelo escolhido; colar nome, RG, CPF/CNPJ e e-mail |
 | TJSP (SAJ) | Ações e execuções criminais de 1º grau | ✅ disponível | Igual à cível, mais nome da mãe e nascimento (pessoa física) |
 | TJSP (eproc) | Cível e criminal de 1º grau, complemento obrigatório das do SAJ | 🧪 em teste | Entrar com gov.br prata ou ouro |
 | Sefaz/PGE-SP | Certidão Única de Débitos do Estado de São Paulo | 🧪 em teste | Entrar com gov.br prata ou ouro; colar o CPF ou a raiz do CNPJ |
@@ -77,14 +77,14 @@ SERPRO, emite sem captcha e sem ação do advogado, e o PDF iria no e-mail do At
 
 ## Leitura de documento com IA
 
-Opcional: preenche o CPF/CNPJ, o nome e a data de nascimento a partir de RG, CNH, cartão CNPJ ou contrato social. Digitar continua
-sempre disponível, e a tela nem oferece o envio se a IA não estiver configurada.
+Opcional: lê o CPF/CNPJ, o nome, o RG, o nome da mãe e a data de nascimento em RG, CNH, cartão CNPJ ou contrato
+social. O número preenche a tela; o resto vira botão de copiar nos portais que pedem. Digitar continua sempre disponível, e a tela nem oferece o envio se a IA não estiver configurada.
 
 - **Custo zero:** Cloudflare Workers AI no plano gratuito (10 mil neurons por dia). Acabou a cota, a API recusa
   em vez de cobrar, e o advogado digita.
 - **Privacidade:** o arquivo só passa pela memória. A Cloudflare declara não guardar nem treinar com o conteúdo,
   mas pode processá-lo fora do Brasil; a tela avisa antes do envio.
-- **A IA só sugere:** o número precisa ter dígitos válidos, e quem confirma é o advogado.
+- **A IA só sugere:** o CPF/CNPJ precisa ter dígitos válidos, e quem confirma é o advogado. O RG não tem como ser validado: confira.
 - **Limites:** o PDF precisa ter os dados em texto ou em imagens JPEG, como a CNH digital (se não ler, envie uma foto); 4 MB por arquivo; 20 leituras por hora e 50 por dia por conta.
 
 Para ligar, crie na Cloudflare um token só com permissão de Workers AI e validade de 90 dias. Em dev, defina

@@ -158,9 +158,12 @@
           if (campo.value !== antes) { avisar("Lemos " + d.documento + ", mas mantivemos o que você digitou." + titular, "aviso"); return; }
           campo.value = d.documento;
           // Só nesta aba, para a emissão no site do órgão.
-          if (d.nome) { sessionStorage.setItem(chave("nome", d.documento), d.nome); }
-          if (d.nascimento) { sessionStorage.setItem(chave("nascimento", d.documento), d.nascimento); }
-          avisar("Confira com o documento antes de emitir: " + d.documento + "." + titular + (d.nascimento ? " Nascimento: " + d.nascimento + "." : ""), "sucesso");
+          // Campo que não veio apaga o de uma leitura anterior do mesmo CPF.
+          ["nome", "rg", "mae", "nascimento"].forEach(function (c) {
+            if (d[c]) { sessionStorage.setItem(chave(c, d.documento), d[c]); } else { sessionStorage.removeItem(chave(c, d.documento)); }
+          });
+          avisar("Confira com o documento antes de emitir: " + d.documento + "." + titular + (d.rg ? " RG: " + d.rg + "." : "") +
+            (d.mae ? " Mãe: " + d.mae + "." : "") + (d.nascimento ? " Nascimento: " + d.nascimento + "." : ""), "sucesso");
         })
         .catch(function (e) {
           // Só os erros criados aqui têm texto para a pessoa; os do navegador, não.
@@ -203,14 +206,14 @@
     var campo = botao.getAttribute("data-lido"), valor = sessionStorage.getItem(chave(campo, botao.getAttribute("data-de")));
     if (!valor) { return; } // a IA não leu: a pessoa digita no site
     botao.setAttribute("data-copiar", valor);
-    botao.textContent = "Copiar " + campo + ": " + valor;
+    botao.textContent = "Copiar " + botao.getAttribute("data-rotulo") + ": " + valor;
     botao.hidden = false;
   });
   document.querySelectorAll("[data-copiar]").forEach(function (alvo) {
     alvo.addEventListener("click", function () {
       var texto = alvo.getAttribute("data-copiar"), rotulo = alvo.getAttribute("data-rotulo");
       alvo.closest(".portal").querySelector("[data-copiado]").textContent = copiar(texto)
-        ? rotulo + " copiado: " + texto
+        ? "Copiado (" + rotulo + "): " + texto
         : "Não foi possível copiar. Digite no site: " + texto;
     });
   });

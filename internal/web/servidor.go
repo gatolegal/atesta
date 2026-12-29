@@ -349,7 +349,7 @@ func (s *Servidor) lerDocumento(w http.ResponseWriter, r *http.Request, adv advo
 	var grande *http.MaxBytesError
 	switch {
 	case err == nil:
-		resposta["documento"], resposta["nome"], resposta["nascimento"] = d.Documento, d.Nome, d.Nascimento
+		resposta["documento"], resposta["nome"], resposta["rg"], resposta["mae"], resposta["nascimento"] = d.Documento, d.Nome, d.RG, d.Mae, d.Nascimento
 	case errors.As(err, &grande):
 		status, resposta["erro"] = http.StatusRequestEntityTooLarge, fmt.Sprintf("O arquivo passa de %d MB. Envie uma foto ou digite abaixo.", extracao.LimiteArquivo>>20)
 	case errors.Is(err, extracao.ErrTipoInvalido):

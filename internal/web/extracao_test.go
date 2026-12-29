@@ -33,7 +33,7 @@ func TestLerDocumento(t *testing.T) {
 		t.Error("a tela deve oferecer o envio e manter o campo para digitar")
 	}
 	resp, corpo := c.enviar(t, foto)
-	if resp.StatusCode != http.StatusOK || !strings.Contains(corpo, `"documento":"529.982.247-25"`) || !strings.Contains(corpo, `"nome":"ANA SOUZA"`) {
+	if resp.StatusCode != http.StatusOK || !strings.Contains(corpo, `"documento":"529.982.247-25"`) || !strings.Contains(corpo, `"nome":"ANA SOUZA"`) || !strings.Contains(corpo, `"rg":"28.415.903-7"`) || !strings.Contains(corpo, `"mae":"RITA LIMA"`) {
 		t.Errorf("leitura: %d %s", resp.StatusCode, corpo)
 	}
 	if resp.Header.Get("Cache-Control") != "no-store" {

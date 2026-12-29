@@ -3,6 +3,7 @@ package tjsp_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/url"
 	"strings"
 	"testing"
@@ -27,12 +28,12 @@ func TestSAJ_LinkEscolheModeloEPessoaSemDados(t *testing.T) {
 	for _, caso := range []struct {
 		c                         *tjsp.Conector
 		documento, modelo, pessoa string
-		nascimento                bool
+		lidos                     string
 	}{
-		{tjsp.NovoCivel("https://saj.exemplo/"), "529.982.247-25", "52", "F", false},
-		{tjsp.NovoCivel("https://saj.exemplo"), "33.000.167/0001-01", "52", "J", false},
-		{tjsp.NovoCriminal("https://saj.exemplo"), "529.982.247-25", "6", "F", true},
-		{tjsp.NovoCriminal("https://saj.exemplo"), "33.000.167/0001-01", "6", "J", false},
+		{tjsp.NovoCivel("https://saj.exemplo/"), "529.982.247-25", "52", "F", "[nome rg]"},
+		{tjsp.NovoCivel("https://saj.exemplo"), "33.000.167/0001-01", "52", "J", "[nome]"},
+		{tjsp.NovoCriminal("https://saj.exemplo"), "529.982.247-25", "6", "F", "[nome rg mae nascimento]"},
+		{tjsp.NovoCriminal("https://saj.exemplo"), "33.000.167/0001-01", "6", "J", "[nome]"},
 	} {
 		r := caso.c.Roteiro(consultar(t, caso.documento))
 		u, err := url.Parse(r.URL)
@@ -43,7 +44,7 @@ func TestSAJ_LinkEscolheModeloEPessoaSemDados(t *testing.T) {
 		if u.Host != "saj.exemplo" || u.Path != "/sco/abrirCadastro.do" || len(q) != 2 || q.Get("entity.cdModelo") != caso.modelo || q.Get("entity.tpPessoa") != caso.pessoa {
 			t.Errorf("%s %s: URL = %s", caso.c.Codigo(), caso.documento, r.URL)
 		}
-		if r.PedeNascimento != caso.nascimento || !r.PedeNome || !r.PedeEmail {
+		if fmt.Sprint(r.Lidos) != caso.lidos || !r.PedeEmail {
 			t.Errorf("%s %s: o que copiar = %+v", caso.c.Codigo(), caso.documento, r)
 		}
 		if strings.Contains(strings.Join(r.Passos, " "), "RG") != (caso.pessoa == "F") {

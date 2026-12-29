@@ -1,6 +1,6 @@
-// Package extracao lê o CPF ou CNPJ, o nome e o nascimento do titular em um documento
-// enviado pelo advogado. É um atalho para a digitação: quem confirma os dados
-// é sempre o advogado, e nada do arquivo é guardado.
+// Package extracao lê o CPF ou CNPJ, o nome, o RG, o nome da mãe e o nascimento
+// do titular em um documento enviado pelo advogado. É um atalho para a digitação:
+// quem confirma os dados é sempre o advogado, e nada do arquivo é guardado.
 package extracao
 
 import (
@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -40,6 +41,7 @@ var (
 	ErrMuitasLeituras  = errors.New("muitas leituras de documento; tente mais tarde")
 	ErrNadaEncontrado  = errors.New("nenhum CPF, CNPJ ou nome legível no documento")
 	tiposAceitos       = []string{"image/jpeg", "image/png", "image/webp", "application/pdf"}
+	formatoRG          = regexp.MustCompile(`^([A-Z]{2}-?)?([0-9]{5,12}|[0-9]{1,3}(\.[0-9]{3}){1,3})(-?[0-9X])?$`) // ex.: 28.415.903-7, MG-12.345.678
 	caracteresEstranho = func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && !strings.ContainsRune(" .'’&-,/()", r)
 	}
@@ -52,9 +54,10 @@ type Servico struct {
 	Log       *slog.Logger
 }
 
-// Dados é o que foi lido. Documento só vem preenchido se os dígitos conferem, e
-// Nascimento (dd/mm/aaaa), só junto de um CPF.
-type Dados struct{ Documento, Nome, Nascimento string }
+// Dados é o que foi lido. Documento só vem preenchido se os dígitos conferem.
+// RG, Mae e Nascimento (dd/mm/aaaa), só junto de um CPF. O RG não tem dígito
+// verificador nacional: quem confere é o advogado.
+type Dados struct{ Documento, Nome, RG, Mae, Nascimento string }
 
 // Ler confere o arquivo, chama a IA e valida a resposta, que é só um palpite:
 // o modelo pode errar, e o documento pode trazer texto feito para enganá-lo.
@@ -76,9 +79,13 @@ func (s *Servico) Ler(ctx context.Context, adv advogado.Advogado, conteudo []byt
 		d.Documento = doc.Formatado()
 		if doc.EhPessoaFisica() {
 			d.Nascimento = limparNascimento(lido.Nascimento, time.Now())
+			d.RG = limparRG(lido.RG, doc)
+			if mae := limparNome(lido.Mae); mae != d.Nome { // o modelo repetiu o titular
+				d.Mae = mae
+			}
 		}
 	}
-	s.Log.InfoContext(ctx, "documento lido", "evento", "extracao", "tipo", tipo, "com_documento", d.Documento != "", "com_nome", d.Nome != "", "com_nascimento", d.Nascimento != "")
+	s.Log.InfoContext(ctx, "documento lido", "evento", "extracao", "tipo", tipo, "com_documento", d.Documento != "", "com_nome", d.Nome != "", "com_nascimento", d.Nascimento != "", "com_rg", d.RG != "", "com_mae", d.Mae != "")
 	if d == (Dados{}) {
 		return d, ErrNadaEncontrado
 	}
@@ -111,6 +118,26 @@ func limparNascimento(data string, agora time.Time) string {
 		return ""
 	}
 	return t.Format("02/01/2006")
+}
+
+// limparRG tira o órgão emissor e descarta o que não parece um RG. Na nova
+// identidade (CIN) o número é o próprio CPF, que os portais não aceitam como RG.
+// A sigla do estado (MG-) fica: faz parte do número, e o TJSP aceita texto.
+func limparRG(rg string, cpf documento.Documento) string {
+	campos := strings.Fields(strings.ToUpper(rg))
+	if len(campos) == 0 || !formatoRG.MatchString(campos[0]) {
+		return ""
+	}
+	digitos := strings.Map(func(r rune) rune {
+		if unicode.IsDigit(r) {
+			return r
+		}
+		return -1
+	}, campos[0])
+	if digitos == cpf.Numero() {
+		return ""
+	}
+	return campos[0]
 }
 
 func limparNome(nome string) string {

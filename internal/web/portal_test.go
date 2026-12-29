@@ -112,22 +112,22 @@ func TestEmissaoPorLink_CartaoComDocumentoParaCopiar(t *testing.T) {
 	}
 }
 
-// Risco: o botão do nome ou do nascimento aparecer vazio, sumir de quem precisa
+// Risco: o botão do RG ou do nascimento aparecer vazio, sumir de quem precisa
 // dele, ou a tela oferecer o e-mail a um site que não o pede.
 func TestEmissaoPorLink_SoOfereceCopiarOQueOSitePede(t *testing.T) {
-	a := novoAmbiente(t, "", &testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "nasc"}, PedeNascimento: true},
-		&testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "nome"}, PedeNome: true},
+	a := novoAmbiente(t, "", &testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "nasc"}, Lidos: []aplicacao.DadoLido{aplicacao.LidoNascimento}},
+		&testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "rg"}, Lidos: []aplicacao.DadoLido{aplicacao.LidoRG, aplicacao.LidoMae}},
 		&testes.ConectorPorLink{ConectorFalso: testes.ConectorFalso{Cod: "email"}, PedeEmail: true})
 	c := a.cliente(t)
 	a.entrar(t, c)
-	for cod, quer := range map[string][3]bool{"nasc": {true, false, false}, "nome": {false, true, false}, "email": {false, false, true}} {
+	for cod, quer := range map[string][3]bool{"nasc": {true, false, false}, "rg": {false, true, false}, "email": {false, false, true}} {
 		c.post(t, "/conectores", url.Values{"conector": {cod}})
 		_, html := c.get(t, a.pedir(t, c))
 		// Escondidos até o navegador achar o dado: o servidor não o conhece.
-		nascimento := strings.Contains(html, `data-lido="nascimento" data-de="52998224725" data-copiar="" data-rotulo="Nascimento" hidden>`)
-		nome := strings.Contains(html, `data-lido="nome" data-de="52998224725" data-copiar="" data-rotulo="Nome" hidden>`)
-		if got := [3]bool{nascimento, nome, strings.Contains(html, "Copiar meu e-mail")}; got != quer {
-			t.Errorf("%s: [nascimento nome e-mail] = %v; esperado %v", cod, got, quer)
+		nascimento := strings.Contains(html, `data-lido="nascimento" data-de="52998224725" data-copiar="" data-rotulo="nascimento" hidden>`)
+		rg := strings.Contains(html, `data-lido="rg" data-de="52998224725" data-copiar="" data-rotulo="RG" hidden>`) && strings.Contains(html, `data-rotulo="nome da mãe" hidden>`)
+		if got := [3]bool{nascimento, rg, strings.Contains(html, "Copiar meu e-mail")}; got != quer {
+			t.Errorf("%s: [nascimento rg e-mail] = %v; esperado %v", cod, got, quer)
 		}
 	}
 }

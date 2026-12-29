@@ -65,7 +65,7 @@ func novoAmbiente(t *testing.T, segredoOrigem string, extras ...aplicacao.Conect
 		Catalogo: cat, Pedidos: banco.Pedidos(), Advogados: banco, Armazenamento: banco.Arquivos(),
 		Fila: &memoria.Fila{}, Mensageiro: caixa, Limitador: banco, Agora: time.Now, NovoID: aplicacao.NovoID, Log: log, Tentativas: 1,
 	}
-	a := &ambiente{caixa: caixa, tst: tst, emi: emi, log: reg, ia: &testes.ExtratorFalso{Dados: aplicacao.DadosExtraidos{Documento: "52998224725", Nome: "ANA SOUZA"}}}
+	a := &ambiente{caixa: caixa, tst: tst, emi: emi, log: reg, ia: &testes.ExtratorFalso{Dados: aplicacao.DadosExtraidos{Documento: "52998224725", Nome: "ANA SOUZA", RG: "28.415.903-7", Mae: "RITA LIMA"}}}
 	for _, email := range []string{"ana@adv.br", "bia@adv.br"} { // cadastro fechado
 		adv, _ := advogado.Novo(aplicacao.NovoID(), email, []string{"tst"}, time.Now())
 		_ = banco.Criar(context.Background(), adv)

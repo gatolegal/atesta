@@ -100,6 +100,30 @@ type ConectorPorLink interface {
 	Roteiro(c consultado.Consultado) RoteiroPortal
 }
 
+// DadoLido é um dado do consultado que a IA lê no documento e a tela oferece
+// copiar. O valor é a chave usada no navegador, onde o dado fica: campo novo entra
+// também na resposta de lerDocumento (internal/web/servidor.go) e no app.js.
+type DadoLido string
+
+const (
+	LidoNome       DadoLido = "nome"
+	LidoRG         DadoLido = "rg"
+	LidoMae        DadoLido = "mae"
+	LidoNascimento DadoLido = "nascimento"
+)
+
+// Rotulo é como o dado aparece no botão.
+func (d DadoLido) Rotulo() string {
+	switch d {
+	case LidoRG:
+		return "RG"
+	case LidoMae:
+		return "nome da mãe"
+	default: // nome e nascimento: a chave já é o rótulo
+		return string(d)
+	}
+}
+
 // RoteiroPortal orienta a emissão feita à mão no site do órgão.
 type RoteiroPortal struct {
 	URL    string // sem dados do consultado
@@ -107,10 +131,9 @@ type RoteiroPortal struct {
 	Passos []string
 	Aviso  string
 	// O que o site pede além do documento: a tela oferece copiar.
-	PedeEmail      bool // do advogado
-	PedeNome       bool // do consultado, se a IA leu; não passa por aqui
-	PedeNascimento bool // idem
-	RaizCNPJ       bool // o site pede só a raiz: para empresa, copia os 8 primeiros caracteres
+	PedeEmail bool       // do advogado
+	Lidos     []DadoLido // do consultado, se a IA leu; os valores não passam por aqui
+	RaizCNPJ  bool       // o site pede só a raiz: para empresa, copia os 8 primeiros caracteres
 }
 
 // CampoPortal é um campo já preenchido do formulário.
@@ -191,7 +214,7 @@ type Arquivo struct {
 }
 
 // DadosExtraidos é o palpite da IA, ainda sem validação. Campo vazio = não achou.
-type DadosExtraidos struct{ Documento, Nome, Nascimento string }
+type DadosExtraidos struct{ Documento, Nome, RG, Mae, Nascimento string }
 
 // ExtratorDocumentos lê quem é o titular de um documento.
 type ExtratorDocumentos interface {

@@ -58,8 +58,7 @@
     <li>{{.}}</li>{{end}}
   </ol>
   <a class="primario botao" href="{{.URL}}" target="_blank" rel="noopener" data-copiar="{{.Copiar}}" data-rotulo="{{.Rotulo}}"><span data-com-js hidden>Copiar {{.Rotulo}} e abrir {{.Orgao}}</span><span data-sem-js>Abrir {{.Orgao}}</span></a>
-  {{if .PedeNome}}<button type="button" class="secundario" data-lido="nome" data-de="{{$.Pedido.Consultado.Documento.Numero}}" data-copiar="" data-rotulo="Nome" hidden>Copiar nome</button>
-  {{end}}{{if .PedeNascimento}}<button type="button" class="secundario" data-lido="nascimento" data-de="{{$.Pedido.Consultado.Documento.Numero}}" data-copiar="" data-rotulo="Nascimento" hidden>Copiar nascimento</button>
+  {{range .Lidos}}<button type="button" class="secundario" data-lido="{{.}}" data-de="{{$.Pedido.Consultado.Documento.Numero}}" data-copiar="" data-rotulo="{{.Rotulo}}" hidden>Copiar {{.Rotulo}}</button>
   {{end}}{{if .PedeEmail}}<button type="button" class="secundario" data-copiar="{{$.Advogado.Email}}" data-rotulo="E-mail" hidden data-com-js>Copiar meu e-mail</button>
   {{end}}  <p class="apoio" role="status" data-copiado></p>
   {{with .Aviso}}<p class="aviso">{{.}}</p>{{end}}

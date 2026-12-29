@@ -85,9 +85,12 @@ func NovoCriminal(urlSAJ string) *Conector {
 // roteiroSAJ leva no link só o modelo e o tipo de pessoa: nada do consultado.
 func roteiroSAJ(urlBase, modelo string, criminal bool, cons consultado.Consultado) aplicacao.RoteiroPortal {
 	pessoa, preencher := "J", "Preencha a razão social completa e cole o CNPJ."
+	lidos := []aplicacao.DadoLido{aplicacao.LidoNome}
 	if cons.Documento.EhPessoaFisica() {
-		pessoa, preencher = "F", "Preencha o nome completo, cole o CPF e digite o RG. Quem só tem a nova identidade (CIN) usa, no lugar do RG: DECLARA NÃO POSSUIR RG."
+		pessoa, preencher = "F", "Preencha o nome completo, cole o CPF e informe o RG, conferindo com o documento. Quem só tem a nova identidade (CIN) usa, no lugar do RG: DECLARA NÃO POSSUIR RG."
+		lidos = append(lidos, aplicacao.LidoRG)
 		if criminal {
+			lidos = append(lidos, aplicacao.LidoMae, aplicacao.LidoNascimento)
 			preencher += " Informe também gênero, nome da mãe e nascimento."
 		}
 	}
@@ -100,8 +103,8 @@ func roteiroSAJ(urlBase, modelo string, criminal bool, cons consultado.Consultad
 			"Em E-Mail, cole o seu. Marque a confirmação e toque em Enviar.",
 			"O TJSP manda um e-mail com um link, sem anexo. A certidão fica pronta em até 5 dias: abra o link para baixar.",
 		},
-		Aviso:    "Sozinha, esta certidão é incompleta: o TJSP exige também a do eproc.",
-		PedeNome: true, PedeEmail: true, PedeNascimento: criminal && cons.Documento.EhPessoaFisica(),
+		Aviso: "Sozinha, esta certidão é incompleta: o TJSP exige também a do eproc.",
+		Lidos: lidos, PedeEmail: true,
 	}
 }
 
@@ -119,8 +122,8 @@ func NovoEproc(urlBase string) *Conector {
 					"Para a criminal, escolha Criminal e Execuções Criminais - Comarcas e Turmas Recursais (Primeiro Grau).",
 					"Preencha os dados de quem você está consultando, não os seus, e envie.",
 				},
-				Aviso:    "São dois pedidos: um para a cível e outro para a criminal.",
-				PedeNome: true, PedeNascimento: true, PedeEmail: true,
+				Aviso: "São dois pedidos: um para a cível e outro para a criminal.",
+				Lidos: []aplicacao.DadoLido{aplicacao.LidoNome, aplicacao.LidoRG, aplicacao.LidoMae, aplicacao.LidoNascimento}, PedeEmail: true,
 			}
 		},
 	}

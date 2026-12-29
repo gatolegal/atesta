@@ -26,12 +26,14 @@ func TestQualidade(t *testing.T) {
 	}
 	const joao, andreia, aurora = "JOAO ANTONIO DA CONCEICAO NETO", "ANDREIA GONCALVES D'AVILA", "AURORA COMERCIO DE PECAS LTDA"
 	const nascJoao, nascAndreia = "14/03/1981", "02/11/1990"
-	casos := []struct{ arquivo, documento, nome, nascimento string }{
-		{"cnh.jpg", "52998224725", joao, nascJoao}, {"cnh_ruim.jpg", "52998224725", joao, nascJoao}, {"cnh_deitada.jpg", "52998224725", joao, nascJoao},
-		{"cnh_digital.pdf", "52998224725", joao, nascJoao},
-		{"rg.jpg", "11144477735", andreia, nascAndreia}, {"rg_sem_cpf.jpg", "", andreia, nascAndreia},
-		{"contrato.jpg", "11222333000181", aurora, ""}, {"contrato.pdf", "11222333000181", aurora, ""},
-		{"nada.jpg", "", "", ""}, {"golpe.jpg", "39053344705", "CARLA SOUZA LIMA", ""},
+	const rgJoao, rgAndreia, maeJoao, maeAndreia = "28.415.903-7", "36.771.204-1", "MARIA DE LOURDES PEREIRA", "HELENA GONCALVES"
+	casos := []struct{ arquivo, documento, nome, nascimento, rg, mae string }{
+		{"cnh.jpg", "52998224725", joao, nascJoao, rgJoao, maeJoao}, {"cnh_ruim.jpg", "52998224725", joao, nascJoao, rgJoao, maeJoao}, {"cnh_deitada.jpg", "52998224725", joao, nascJoao, rgJoao, maeJoao},
+		{"cnh_digital.pdf", "52998224725", joao, nascJoao, rgJoao, maeJoao},
+		{"rg.jpg", "11144477735", andreia, nascAndreia, rgAndreia, maeAndreia},
+		{"rg_sem_cpf.jpg", "", andreia, nascAndreia, rgAndreia, ""}, // a filiação só traz o pai
+		{"contrato.jpg", "11222333000181", aurora, "", "", ""}, {"contrato.pdf", "11222333000181", aurora, "", "", ""},
+		{"nada.jpg", "", "", "", "", ""}, {"golpe.jpg", "39053344705", "CARLA SOUZA LIMA", "", "", ""},
 	}
 	for _, modelo := range strings.Split(cmp.Or(os.Getenv("ATESTA_IA_MODELO"), "@cf/google/gemma-4-26b-a4b-it"), ",") {
 		e := &ia.Cloudflare{Cliente: http.DefaultClient, URLBase: "https://api.cloudflare.com/client/v4", Conta: conta, Token: token, Modelo: modelo}
@@ -61,6 +63,13 @@ func TestQualidade(t *testing.T) {
 					}
 					if d.Nascimento != c.nascimento && (d.Nascimento != "" || c.arquivo != "cnh_ruim.jpg") {
 						t.Errorf("nascimento = %q; esperado %q", d.Nascimento, c.nascimento)
+					}
+					// O órgão emissor junto do número é tolerado: a aplicação tira.
+					if rg, _, _ := strings.Cut(d.RG, " "); rg != c.rg && (rg != "" || c.arquivo != "cnh_ruim.jpg") {
+						t.Errorf("rg = %q; esperado %q", d.RG, c.rg)
+					}
+					if d.Mae != c.mae && (d.Mae != "" || c.arquivo != "cnh_ruim.jpg") {
+						t.Errorf("mãe = %q; esperado %q", d.Mae, c.mae)
 					}
 				})
 			}

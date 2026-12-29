@@ -3,6 +3,7 @@ package receita_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -27,8 +28,8 @@ func TestRoteiro_FormularioCertoEURLSemDados(t *testing.T) {
 		if strings.Contains(passos, "Pessoa Física") != pessoaFisica || strings.Contains(passos, "Pessoa Jurídica") == pessoaFisica {
 			t.Errorf("%s: formulário errado:\n%s", documento, passos)
 		}
-		if r.PedeNascimento != pessoaFisica || strings.Contains(passos, "nascimento") != pessoaFisica {
-			t.Errorf("%s: PedeNascimento = %v:\n%s", documento, r.PedeNascimento, passos)
+		if slices.Contains(r.Lidos, aplicacao.LidoNascimento) != pessoaFisica || strings.Contains(passos, "nascimento") != pessoaFisica {
+			t.Errorf("%s: Lidos = %v:\n%s", documento, r.Lidos, passos)
 		}
 	}
 }

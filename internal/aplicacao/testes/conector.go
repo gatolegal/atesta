@@ -77,13 +77,14 @@ func (c *ConectorNoPortal) Formulario(cons consultado.Consultado) aplicacao.Form
 // ConectorPorLink é um portal em que o advogado emite colando o documento.
 type ConectorPorLink struct {
 	ConectorFalso
-	PedeEmail, PedeNome, PedeNascimento, RaizCNPJ bool
+	PedeEmail, RaizCNPJ bool
+	Lidos               []aplicacao.DadoLido
 }
 
 func (c *ConectorPorLink) Desafio() aplicacao.TipoDesafio { return aplicacao.EmissaoNoPortal }
 func (c *ConectorPorLink) Roteiro(consultado.Consultado) aplicacao.RoteiroPortal {
 	return aplicacao.RoteiroPortal{URL: "https://colar.exemplo/#/pedir", Orgao: "o Órgão", Passos: []string{"Passo único."}, Aviso: "Aviso do órgão.",
-		PedeEmail: c.PedeEmail, PedeNome: c.PedeNome, PedeNascimento: c.PedeNascimento, RaizCNPJ: c.RaizCNPJ}
+		PedeEmail: c.PedeEmail, Lidos: c.Lidos, RaizCNPJ: c.RaizCNPJ}
 }
 
 // Chamadas informa quantas vezes Emitir foi chamado.
