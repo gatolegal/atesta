@@ -46,8 +46,8 @@ O que está aqui é o que o código e a configuração da conta comprovam.
 | Sessão (*hash*) | DynamoDB | 30 dias (expira sozinha) |
 | CPF/CNPJ consultado e situação do pedido | DynamoDB | 30 dias (expira sozinho) |
 | Documento enviado para leitura (RG, CNH, contrato) | Memória da função e IA da Cloudflare, que declara não guardar nem treinar com ele | Só durante a leitura |
-| Nome do consultado | Aba do navegador do advogado; vai dali direto ao tribunal (processos físicos do TRT2) | Até fechar a aba |
-| Data de nascimento do consultado, se lida pela IA | Aba do navegador do advogado, que a copia para o site da Receita | Até fechar a aba |
+| Nome do consultado | Aba do navegador do advogado; vai dali direto ao tribunal (processos físicos do TRT2), ou o advogado o copia para o site do TJSP | Até fechar a aba |
+| Data de nascimento do consultado, se lida pela IA | Aba do navegador do advogado, que a copia para o site da Receita ou do TJSP | Até fechar a aba |
 | Andamento das certidões emitidas no site do órgão (código do pedido, portal, horário em que o site foi aberto e o que foi marcado; sem dados do consultado) | Navegador do advogado | Últimos 20 pedidos |
 | PDF das certidões | S3 | Apagado logo depois do envio; uma regra do bucket apaga o que sobrar em 3 dias |
 | Fila de pedidos | SQS | No máximo 1 dia |

@@ -29,6 +29,8 @@ type Config struct {
 	ReceitaURL      string
 	FGTSURL         string
 	PrefeituraSPURL string
+	TJSPSAJURL      string
+	TJSPEprocURL    string
 	IAConta         string // Cloudflare; sem conta e token, a tela não oferece o envio de documento
 	IAToken         string
 	IATokenVence    string // AAAA-MM-DD; vazio ou "nunca" = sem aviso
@@ -77,6 +79,8 @@ func Carregar(getenv func(string) string) (Config, error) {
 		ReceitaURL:      ler("RECEITA_URL", "https://servicos.receitafederal.gov.br"),
 		FGTSURL:         ler("FGTS_URL", "https://consulta-crf.caixa.gov.br"),
 		PrefeituraSPURL: ler("PREFEITURA_SP_URL", "https://duc.prefeitura.sp.gov.br"),
+		TJSPSAJURL:      ler("TJSP_SAJ_URL", "https://esaj.tjsp.jus.br"),
+		TJSPEprocURL:    ler("TJSP_EPROC_URL", "https://certidoes.tjsp.jus.br"),
 		IAConta:         ler("IA_CONTA", ""),
 		IAToken:         ler("IA_TOKEN", ""),
 		IATokenVence:    ler("IA_TOKEN_VENCE", ""),

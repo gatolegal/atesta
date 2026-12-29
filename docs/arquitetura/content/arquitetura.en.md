@@ -27,7 +27,7 @@ flowchart TB
   subgraph ext["THIRD PARTIES"]
     ia["Document-reading<br/>AI"]
     tst["Portals with captcha<br/>(TST and TRT2)"]
-    fisico["TRT2 (paper cases), CJF,<br/>Federal Revenue and<br/>Caixa (federal bank) sites"]
+    fisico["Sites where the lawyer<br/>issues (Federal Revenue, CJF,<br/>TJSP, Caixa federal bank...)"]
     outros["Other portals<br/>(next connectors)"]
     caixa(["Lawyer's<br/>mailbox"])
   end
@@ -136,6 +136,7 @@ reachable from the internet at all (*network*), or reachable only with credentia
 | Federal Revenue site (federal tax debts, with PGFN) | The lawyer's browser | Requires its own captcha: Atesta copies the document number, opens the link (no data in it) and shows the steps. The PDF downloads to the lawyer's device |
 | Caixa site (FGTS compliance) | The lawyer's browser | Blocks programs: Atesta copies the document number, opens the link (no data in it) and shows the steps. The lawyer saves the certificate as a PDF |
 | São Paulo City Hall site (business taxes) | The lawyer's browser | Blocks programs and has a captcha: copy and paste, with the steps |
+| TJSP sites (SAJ and eproc) | The lawyer's browser | SAJ requires reCAPTCHA; the link carries only the certificate type and the kind of person. eproc requires the lawyer's gov.br login |
 | Document-reading AI (Cloudflare Workers AI) | Web Lambda | Optional. Receives the file sent by the lawyer and returns the CPF/CNPJ, name and date of birth for them to check. Free plan, which refuses once the quota is used up. May process outside Brazil |
 | Lawyer's mailbox | SES | Delivers the sign-in link and the certificates |
 | Domain DNS provider | Operator (by hand) | Records for the domain, the certificate and email |
