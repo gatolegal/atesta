@@ -19,8 +19,9 @@ Leia o README.md para o contexto de produto.
       `build`, `ci`, `chore`, `revert`), escopo e descrição em português; `!` ou rodapé
       `BREAKING CHANGE:` para mudança incompatível; um assunto por commit. Autor e push pela conta
       GitHub `gatolegal` (dona do repositório).
-2. **Um conector por vez.** Só comece a análise de um portal novo quando o anterior estiver funcional
-   em produção. Antes de codar, documente a análise do portal no comentário do pacote do conector
+2. **Um conector por vez, em sequência.** Terminada a implementação de um portal, a análise do seguinte
+   pode começar sem esperar a produção (decisão do dono em 29/12/2026). Push continua pela regra 1.
+   Antes de codar, documente a análise do portal no comentário do pacote do conector
    (endpoints, login, captcha, formato da resposta, erros reais gravados em `testdata/`).
 3. **Assíncrono sempre que possível.** Etapa síncrona só quando o portal exigir ação humana
    (captcha, login do advogado) que não dá para automatizar.
