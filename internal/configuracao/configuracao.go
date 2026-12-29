@@ -31,6 +31,7 @@ type Config struct {
 	PrefeituraSPURL string
 	TJSPSAJURL      string
 	TJSPEprocURL    string
+	SIDEBURL        string
 	IAConta         string // Cloudflare; sem conta e token, a tela não oferece o envio de documento
 	IAToken         string
 	IATokenVence    string // AAAA-MM-DD; vazio ou "nunca" = sem aviso
@@ -81,6 +82,7 @@ func Carregar(getenv func(string) string) (Config, error) {
 		PrefeituraSPURL: ler("PREFEITURA_SP_URL", "https://duc.prefeitura.sp.gov.br"),
 		TJSPSAJURL:      ler("TJSP_SAJ_URL", "https://esaj.tjsp.jus.br"),
 		TJSPEprocURL:    ler("TJSP_EPROC_URL", "https://certidoes.tjsp.jus.br"),
+		SIDEBURL:        ler("SIDEB_URL", "https://www4.fazenda.sp.gov.br"),
 		IAConta:         ler("IA_CONTA", ""),
 		IAToken:         ler("IA_TOKEN", ""),
 		IATokenVence:    ler("IA_TOKEN_VENCE", ""),

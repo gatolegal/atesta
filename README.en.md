@@ -35,6 +35,7 @@ screen shows a notice until the lawyer chooses to configure it or carry on witho
 | TJSP (SAJ) | Civil lawsuits, 1st instance | 🧪 in testing | The site opens with the certificate type selected; paste name, CPF/CNPJ and email, and type the RG |
 | TJSP (SAJ) | Criminal lawsuits and sentences, 1st instance | 🧪 in testing | Same as civil, plus mother's name and date of birth (individuals) |
 | TJSP (eproc) | Civil and criminal, 1st instance; required complement to the SAJ ones | 🧪 in testing | Sign in with gov.br, silver or gold level |
+| Sefaz/PGE-SP | São Paulo State single debt clearance certificate | 🧪 in testing | Sign in with gov.br, silver or gold level; paste the CPF or the CNPJ root |
 | CNIB, ONR, CNB | Asset freezes, property and notary records | 🔜 | likely lawyer login |
 
 The TRT2 portal returns the certificate as a web page: Atesta checks the searched document and generates a
