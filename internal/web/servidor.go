@@ -25,6 +25,7 @@ import (
 	"github.com/gatolegal/atesta/internal/aplicacao/extracao"
 	"github.com/gatolegal/atesta/internal/aplicacao/perfil"
 	"github.com/gatolegal/atesta/internal/dominio/advogado"
+	"github.com/gatolegal/atesta/internal/dominio/consultado"
 	"github.com/gatolegal/atesta/internal/dominio/documento"
 	"github.com/gatolegal/atesta/internal/dominio/pedido"
 )
@@ -530,6 +531,16 @@ type formularioTela struct {
 type roteiroTela struct {
 	cartaoTela
 	aplicacao.RoteiroPortal
+	Copiar, Rotulo string // o que o botão copia, ex.: o CNPJ
+}
+
+func novoRoteiro(c aplicacao.ConectorPorLink, cons consultado.Consultado) roteiroTela {
+	d := cons.Documento
+	t := roteiroTela{cartaoTela: novoCartao(c), RoteiroPortal: c.Roteiro(cons), Copiar: d.Formatado(), Rotulo: d.Tipo().String()}
+	if t.RaizCNPJ && !d.EhPessoaFisica() {
+		t.Copiar, t.Rotulo = d.Numero()[:8], "Raiz do CNPJ"
+	}
+	return t
 }
 
 // emissoesNoPortal monta os cartões das certidões que o próprio advogado emite.
@@ -543,7 +554,7 @@ func (s *Servidor) emissoesNoPortal(p *pedido.Pedido) (formularios []formularioT
 		case aplicacao.ConectorNoPortal:
 			formularios = append(formularios, formularioTela{cartaoTela: novoCartao(portal), FormularioPortal: portal.Formulario(p.Consultado)})
 		case aplicacao.ConectorPorLink:
-			roteiros = append(roteiros, roteiroTela{cartaoTela: novoCartao(portal), RoteiroPortal: portal.Roteiro(p.Consultado)})
+			roteiros = append(roteiros, novoRoteiro(portal, p.Consultado))
 		}
 	}
 	return formularios, roteiros

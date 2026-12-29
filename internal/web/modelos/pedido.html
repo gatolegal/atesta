@@ -53,12 +53,13 @@
 <summary><h3>{{.Curto}}</h3><span class="estado" data-estado>A emitir</span></summary>
 <div class="corpo">
   <p><strong>{{.Nome}}</strong></p>
-  <p class="apoio">Esta certidão é pedida por você, direto no site do órgão, que não aceita os dados já preenchidos. Para colar lá: <strong class="documento">{{$.Pedido.Consultado.Documento.Formatado}}</strong></p>
+  <p class="apoio">Esta certidão é pedida por você, direto no site do órgão, que não aceita os dados já preenchidos. Para colar lá{{if .RaizCNPJ}}{{if not $.Pedido.Consultado.Documento.EhPessoaFisica}} (só a raiz do CNPJ){{end}}{{end}}: <strong class="documento">{{.Copiar}}</strong></p>
   <ol class="roteiro">{{range .Passos}}
     <li>{{.}}</li>{{end}}
   </ol>
-  <a class="primario botao" href="{{.URL}}" target="_blank" rel="noopener" data-copiar="{{$.Pedido.Consultado.Documento.Formatado}}" data-rotulo="{{$.Pedido.Consultado.Documento.Tipo}}"><span data-com-js hidden>Copiar {{$.Pedido.Consultado.Documento.Tipo}} e abrir {{.Orgao}}</span><span data-sem-js>Abrir {{.Orgao}}</span></a>
-  {{if .PedeNascimento}}<button type="button" class="secundario" data-nascimento-de="{{$.Pedido.Consultado.Documento.Numero}}" data-copiar="" data-rotulo="Nascimento" hidden>Copiar nascimento</button>
+  <a class="primario botao" href="{{.URL}}" target="_blank" rel="noopener" data-copiar="{{.Copiar}}" data-rotulo="{{.Rotulo}}"><span data-com-js hidden>Copiar {{.Rotulo}} e abrir {{.Orgao}}</span><span data-sem-js>Abrir {{.Orgao}}</span></a>
+  {{if .PedeNome}}<button type="button" class="secundario" data-lido="nome" data-de="{{$.Pedido.Consultado.Documento.Numero}}" data-copiar="" data-rotulo="Nome" hidden>Copiar nome</button>
+  {{end}}{{if .PedeNascimento}}<button type="button" class="secundario" data-lido="nascimento" data-de="{{$.Pedido.Consultado.Documento.Numero}}" data-copiar="" data-rotulo="Nascimento" hidden>Copiar nascimento</button>
   {{end}}{{if .PedeEmail}}<button type="button" class="secundario" data-copiar="{{$.Advogado.Email}}" data-rotulo="E-mail" hidden data-com-js>Copiar meu e-mail</button>
   {{end}}  <p class="apoio" role="status" data-copiado></p>
   {{with .Aviso}}<p class="aviso">{{.}}</p>{{end}}

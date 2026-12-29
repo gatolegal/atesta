@@ -199,11 +199,11 @@
 
   document.querySelectorAll("[data-com-js]").forEach(function (e) { e.hidden = false; });
   document.querySelectorAll("[data-sem-js]").forEach(function (e) { e.hidden = true; });
-  document.querySelectorAll("[data-nascimento-de]").forEach(function (botao) {
-    var data = sessionStorage.getItem(chave("nascimento", botao.getAttribute("data-nascimento-de")));
-    if (!data) { return; } // a IA não leu: a pessoa digita no site
-    botao.setAttribute("data-copiar", data);
-    botao.textContent = "Copiar nascimento: " + data;
+  document.querySelectorAll("[data-lido]").forEach(function (botao) {
+    var campo = botao.getAttribute("data-lido"), valor = sessionStorage.getItem(chave(campo, botao.getAttribute("data-de")));
+    if (!valor) { return; } // a IA não leu: a pessoa digita no site
+    botao.setAttribute("data-copiar", valor);
+    botao.textContent = "Copiar " + campo + ": " + valor;
     botao.hidden = false;
   });
   document.querySelectorAll("[data-copiar]").forEach(function (alvo) {

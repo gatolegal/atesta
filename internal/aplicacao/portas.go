@@ -108,7 +108,9 @@ type RoteiroPortal struct {
 	Aviso  string
 	// O que o site pede além do documento: a tela oferece copiar.
 	PedeEmail      bool // do advogado
-	PedeNascimento bool // do consultado, se a IA leu; não passa por aqui
+	PedeNome       bool // do consultado, se a IA leu; não passa por aqui
+	PedeNascimento bool // idem
+	RaizCNPJ       bool // o site pede só a raiz: para empresa, copia os 8 primeiros caracteres
 }
 
 // CampoPortal é um campo já preenchido do formulário.
